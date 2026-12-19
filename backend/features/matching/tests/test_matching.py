@@ -280,7 +280,7 @@ STATUSES = {'ok', 'nearest_er_is_capable', 'no_confirmed_er', 'too_far', 'not_ne
 
 class BruteForceTests(TestCase):
     def test_every_origin_condition_period_returns_contract_keys(self):
-        top = {'simulated', 'request', 'budget_min', 'clock_gate', 'results', 'excluded'}
+        top = {'simulated', 'flood_mode', 'request', 'budget_min', 'clock_gate', 'results', 'excluded'}
         gate_keys = {'fires', 'reason', 'slow_min_to_nearest_capable', 'stabilise_at', 'stabilise_status', 'transfer_to', 'advice'}
         fires, status, n = Counter(), Counter(), 0
         for o in routing.origins():
@@ -312,7 +312,7 @@ class BruteForceTests(TestCase):
 class ContractShapeTests(TestCase):
     def test_match_shape(self):
         body = match(self.client).json()
-        self.assertEqual(set(body), {'simulated', 'request', 'budget_min', 'clock_gate', 'results', 'excluded'})
+        self.assertEqual(set(body), {'simulated', 'flood_mode', 'request', 'budget_min', 'clock_gate', 'results', 'excluded'})
         self.assertEqual(body['request'], {'condition': 'heart_attack', 'origin_id': SHIMPOLI, 'period': 'peak'})
         self.assertEqual(set(body['clock_gate']), {'fires', 'reason', 'slow_min_to_nearest_capable', 'stabilise_at', 'stabilise_status', 'transfer_to', 'advice'})
         self.assertEqual(set(body['clock_gate']['stabilise_at']), {'hospital_id', 'name', 'time_typical_min', 'emergency_evidence', 'time_saved_min'})
@@ -320,7 +320,7 @@ class ContractShapeTests(TestCase):
         types = dict(rank=int, hospital_id=str, name=str, area=str, owner=str, eligible=bool, gate_reason=str, evidence=str,
                      symbol=str, belief=float, time_typical_min=float, time_slow_min=float, within_budget=bool,
                      expected_min=float, learned=bool)
-        self.assertEqual(set(r), set(types))
+        self.assertEqual(set(r), set(types) | {'specialist', 'flood', 'slow_roads'})
         for k, t in types.items():
             self.assertIsInstance(r[k], t, k)
         self.assertEqual(set(body['excluded'][0]), {'hospital_id', 'name', 'reason'})
@@ -366,7 +366,8 @@ class FromHospitalTests(TestCase):
         self.assertNotIn('kokilaben', [e['hospital_id'] for e in body['excluded']])
         self.assertEqual(len(ids), 12)   # 13 pass the cath gate, the refusing one is left out
         for r in body['results']:
-            typical = matrix_free_flow_min('kokilaben', r['hospital_id']) * 2.2
+            hid = r['hospital_id']
+            typical, _ = routing.road_adjusted(matrix_free_flow_min('kokilaben', hid), 'peak', routing.pair_key(None, hid, 'kokilaben'))
             self.assertAlmostEqual(r['time_typical_min'], typical, delta=0.06)
             self.assertAlmostEqual(r['time_slow_min'], typical * 1.35, delta=0.06)
 

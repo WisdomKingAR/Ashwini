@@ -16,8 +16,8 @@ CORRIDORS = {
 }
 BASE_PEAK = 2.2
 BASE_DAY = 1.5
-FLOOD_RADIUS_M = 150
-FLOOD_PENALTY = 1.5   # assumption: used only when every stored route passes a flooded spot
+FLOOD_PENALTY = 1.5   # assumption: used only when no dry route was found
+SAMPLE_M = 40
 
 
 def corridor_of(name):
@@ -58,25 +58,24 @@ def _metres(lat1, lon1, lat2, lon2):
     return math.hypot((lat2 - lat1) * 111000.0, (lon2 - lon1) * 105000.0)
 
 
-def _to_segment_m(p, a, b):
-    ax, ay = (a[1] - p[1]) * 105000.0, (a[0] - p[0]) * 111000.0
-    bx, by = (b[1] - p[1]) * 105000.0, (b[0] - p[0]) * 111000.0
-    dx, dy = bx - ax, by - ay
-    t = 0.0 if not (dx or dy) else max(0.0, min(1.0, -(ax * dx + ay * dy) / (dx * dx + dy * dy)))
-    return math.hypot(ax + t * dx, ay + t * dy)
+def inside(lat, lon, ring):
+    """Point in polygon. ring: [[lon, lat], ...] as in GeoJSON."""
+    hit = False
+    for (x1, y1), (x2, y2) in zip(ring, ring[1:]):
+        if (y1 > lat) != (y2 > lat) and lon < (x2 - x1) * (lat - y1) / (y2 - y1) + x1:
+            hit = not hit
+    return hit
 
 
-def flooded_on(points, spots):
-    """Ids of spots that lie within FLOOD_RADIUS_M of the route line. The first and last 300 m are ignored:
+def flooded_on(points, zones):
+    """Ids of flood zones the route line ([lat, lon]) enters. The first and last 300 m are ignored:
     a flooded street at the pickup or the hospital door cannot be routed around."""
     if len(points) < 2:
         return []
     start, end = points[0], points[-1]
-    hit = []
-    for spot in spots:
-        p = (spot['lat'], spot['lon'])
-        if _metres(*p, *start) < 300 or _metres(*p, *end) < 300:
-            continue
-        if any(_to_segment_m(p, a, b) <= FLOOD_RADIUS_M for a, b in zip(points, points[1:])):
-            hit.append(spot['id'])
-    return hit
+    samples = []
+    for a, b in zip(points, points[1:]):
+        n = int(_metres(*a, *b) // SAMPLE_M) + 1
+        samples += [(a[0] + (b[0] - a[0]) * i / n, a[1] + (b[1] - a[1]) * i / n) for i in range(n + 1)]
+    samples = [p for p in samples if _metres(*p, *start) >= 300 and _metres(*p, *end) >= 300]
+    return [z['id'] for z in zones if any(inside(la, lo, z['ring']) for la, lo in samples)]

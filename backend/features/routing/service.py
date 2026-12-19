@@ -8,6 +8,7 @@ from functools import lru_cache
 from django.conf import settings
 
 from features.registry import service as registry
+from features.routing import traffic
 
 PERIOD_MULT = {'peak': 2.2, 'day': 1.5, 'night': 1.0}   # sim BASE peak / day / night
 SLOW_FACTOR = 1.35                                      # slow case = typical x 1.35 (assumption)
@@ -71,5 +72,52 @@ def free_flow_min(origin_id, hospital_id):
 
 def minutes(origin_id, hospital_id, period):
     """(typical, slow) minutes, unrounded. typical = free flow x period multiplier; slow = typical x 1.35."""
-    typical = free_flow_min(origin_id, hospital_id) * PERIOD_MULT[period]
+    typical, _info = road_adjusted(free_flow_min(origin_id, hospital_id), period, pair_key(origin_id, hospital_id))
     return typical, typical * SLOW_FACTOR
+
+
+@lru_cache(maxsize=1)
+def _profile():
+    """Stored routes per pair (see data/build_route_profile.py). Empty if the file has not been built."""
+    path = settings.BASE_DIR / 'data' / 'route_profile.json'
+    return json.loads(path.read_text(encoding='utf-8')) if path.exists() else {}
+
+
+@lru_cache(maxsize=1)
+def zone_names():
+    path = settings.BASE_DIR / 'data' / 'zones.geojson'
+    features = json.loads(path.read_text(encoding='utf-8'))['features']
+    return {f['properties']['id']: f['properties']['name'] for f in features}
+
+
+def pair_key(origin_id, hospital_id, from_hospital_id=None):
+    cols = _matrix()['cols']
+    start = 'h%d' % cols[from_hospital_id] if from_hospital_id else 'o%d' % _matrix()['index'][origin_id]
+    return '%s-h%d' % (start, cols[hospital_id])
+
+
+def road_adjusted(free_flow_minutes, period, key, flood=False):
+    """(typical minutes, info) using the named roads on the stored route and, in flood mode, a dry route.
+
+    Without a stored route the flat period multiplier is used and nothing is claimed about roads or water."""
+    routes = _profile().get(key)
+    info = {'flood': None, 'slow_roads': []}
+    if not routes:
+        return free_flow_minutes * PERIOD_MULT[period], info
+    chosen, seconds, penalty = routes[0], routes[0]['s'], 1.0
+    if flood:
+        dry = next((r for r in routes if not r['f']), None)
+        wet_names = [zone_names().get(z, z) for z in routes[0]['f']]
+        if not routes[0]['f']:
+            info['flood'] = {'state': 'clear', 'zones': []}
+        elif dry:
+            chosen, seconds = dry, max(dry['s'], routes[0]['s'])
+            info['flood'] = {'state': 'detour', 'zones': wet_names}
+        else:
+            penalty = traffic.FLOOD_PENALTY
+            info['flood'] = {'state': 'flooded_no_detour', 'zones': wet_names}
+    typical = free_flow_minutes * (seconds / routes[0]['s']) * traffic.mean_factor(chosen['c'], period) * penalty
+    total = sum(chosen['c'].values()) or 1.0
+    if period != 'night':
+        info['slow_roads'] = [traffic.CORRIDORS[k][0] for k, v in chosen['c'].items() if k and v / total >= 0.25]
+    return typical, info

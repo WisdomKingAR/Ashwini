@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ASHWINI hospital status message",
+  "description": "What a hospital system would send to keep the ranking current. POST /api/duty accepts one status at a time today; a real feed would need authentication, which the demo does not have.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["hospital_id", "service", "available"],
+  "properties": {
+    "hospital_id": {"type": "string", "description": "Registry id, for example kokilaben"},
+    "service": {"enum": ["er", "trauma", "cath", "neuro"]},
+    "available": {"type": "boolean", "description": "A specialist for this service can take a new case now. Ignored after 2 hours."}
+  },
+  "examples": [{"hospital_id": "kem", "service": "cath", "available": false}]
+}

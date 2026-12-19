@@ -2,7 +2,7 @@ from django.test import SimpleTestCase
 
 from features.routing import traffic
 
-SPOT = [{'id': 'x', 'lat': 19.05, 'lon': 72.85}]
+SPOT = [{'id': 'x', 'ring': [[72.848, 19.048], [72.852, 19.048], [72.852, 19.052], [72.848, 19.052], [72.848, 19.048]]}]
 
 
 class TrafficTests(SimpleTestCase):

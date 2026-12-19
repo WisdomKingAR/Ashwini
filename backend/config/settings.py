@@ -36,6 +36,8 @@ FEATURES = [
     'features.routing',
     'features.learning',
     'features.matching',
+    'features.conditions',
+    'features.duty',
     'features.prealert',
     'features.simulation',
 ]

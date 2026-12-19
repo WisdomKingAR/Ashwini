@@ -9,6 +9,8 @@ urlpatterns = [
     path('api/', include('features.routing.urls')),
     path('api/', include('features.learning.urls')),
     path('api/', include('features.matching.urls')),
+    path('api/', include('features.conditions.urls')),
+    path('api/', include('features.duty.urls')),
     path('api/', include('features.prealert.urls')),
     path('api/', include('features.simulation.urls')),
 ]
