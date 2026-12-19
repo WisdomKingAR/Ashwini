@@ -27,11 +27,11 @@ const STEPS: { icon: IconName; title: string; body: string }[] = [
 ];
 
 const RESULTS: { label: string; minutes: number }[] = [
-  { label: 'Nearest capable hospital', minutes: 47 },
-  { label: 'With a pre-alert reply', minutes: 28 },
-  { label: 'With ASHWINI learning from replies', minutes: 25 },
+  { label: 'Nearest capable hospital', minutes: 32 },
+  { label: 'With a pre-alert reply', minutes: 20 },
+  { label: 'With ASHWINI learning from replies', minutes: 17 },
 ];
-const MAX_MINUTES = 47;
+const MAX_MINUTES = 32;
 
 const REAL = ['Hospital locations', 'Road times', 'Registry evidence'];
 const SIMULATED = ['Availability', 'Replies', 'Traffic', 'Results'];

@@ -136,7 +136,12 @@ export function CrewScreen() {
                 body="No listed hospital has a registry claim for this service. Call the dispatcher."
               />
             ) : match.results.length === 0 ? null : mode === 'map' && selectedOrigin ? (
-              <MapView hospitals={hospitals} origin={selectedOrigin} results={match.results} />
+              <MapView
+                hospitals={hospitals}
+                origin={selectedOrigin}
+                results={match.results}
+                stabiliseId={er?.hospital_id}
+              />
             ) : (
               match.results.map((r) => (
                 <ResultCard

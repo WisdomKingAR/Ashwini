@@ -30,6 +30,7 @@ export function Screen({ children, scroll = false, padded = true }: ScreenProps)
     <View style={[styles.root, frame, { backgroundColor: colors.background }]}>
       {scroll ? (
         <ScrollView
+          style={styles.scroll}
           contentContainerStyle={styles.scrollContent}
           showsVerticalScrollIndicator={false}
           keyboardShouldPersistTaps="handled"
@@ -44,7 +45,10 @@ export function Screen({ children, scroll = false, padded = true }: ScreenProps)
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1, alignItems: 'center' },
-  scrollContent: { flexGrow: 1, alignItems: 'center' },
-  column: { flex: 1, width: '100%', maxWidth: MAX_WIDTH },
+  // The ScrollView must stretch to the screen. Centring it on the parent let it size to its content,
+  // which on phones was wider than the screen and cut off the right side.
+  root: { flex: 1 },
+  scroll: { alignSelf: 'stretch' },
+  scrollContent: { flexGrow: 1 },
+  column: { flex: 1, width: '100%', maxWidth: MAX_WIDTH, alignSelf: 'center' },
 });
