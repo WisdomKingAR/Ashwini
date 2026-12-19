@@ -16,6 +16,12 @@ class PreAlertsView(APIView):
         return Response({'prealerts': service.list_alerts(request.query_params.get('hospital'), request.query_params.get('status'))})
 
 
+class EtaView(APIView):
+    def post(self, request, alert_id):
+        data = json_object(request, allowed=('eta_min',), required=('eta_min',))
+        return Response(service.update_eta(alert_id, data['eta_min']))
+
+
 class ReplyView(APIView):
     def post(self, request, alert_id):
         data = json_object(request, allowed=('decision',), required=('decision',))

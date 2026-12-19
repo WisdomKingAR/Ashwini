@@ -31,7 +31,35 @@ def serialise(a, with_reply=True):
     if with_reply:
         out['reply'] = ({'decision': 'accept' if a.status == 'accepted' else 'decline', 'at': _iso(a.replied_at)}
                         if a.status != 'pending' else None)
+        out['eta_updated_at'] = _iso(a.eta_updated_at)
     return out
+
+
+ETA_PROBLEM = 'must be a whole number of minutes, 0 to 600'
+
+
+def _valid_eta(eta):
+    return isinstance(eta, int) and not isinstance(eta, bool) and 0 <= eta <= 600
+
+
+def _find(public_id):
+    a = PreAlert.objects.filter(public_id=public_id).first() if PUBLIC_ID.match(public_id) else None
+    if a is None:
+        raise not_found('Pre-alert not found')
+    return a
+
+
+def update_eta(public_id, eta):
+    """New arrival time from the moving ambulance. A declined pre-alert is closed and takes no updates."""
+    if not _valid_eta(eta):
+        raise bad_request('Invalid arrival time', {'eta_min': ETA_PROBLEM})
+    a = _find(public_id)
+    if a.status == 'declined':
+        raise conflict('This pre-alert was declined')
+    a.eta_min = eta
+    a.eta_updated_at = timezone.now()
+    a.save(update_fields=['eta_min', 'eta_updated_at'])
+    return serialise(a)
 
 
 def create(data):
@@ -43,8 +71,8 @@ def create(data):
     if not isinstance(data['age_band'], str) or not AGE_BAND.match(data['age_band']):
         fields['age_band'] = 'expected a band like 50-64 or 65+'
     eta = data['eta_min']
-    if isinstance(eta, bool) or not isinstance(eta, int) or not 0 <= eta <= 600:
-        fields['eta_min'] = 'must be a whole number of minutes, 0 to 600'
+    if not _valid_eta(eta):
+        fields['eta_min'] = ETA_PROBLEM
     origin = data.get('origin_id')
     if origin is not None and (not isinstance(origin, str) or not routing.has_origin(origin)):
         fields['origin_id'] = 'unknown origin id'
@@ -78,9 +106,7 @@ def list_alerts(hospital=None, status=None):
 def reply(public_id, decision):
     if decision not in ('accept', 'decline'):
         raise bad_request('Invalid decision', {'decision': 'must be accept or decline'})
-    a = PreAlert.objects.filter(public_id=public_id).first() if PUBLIC_ID.match(public_id) else None
-    if a is None:
-        raise not_found('Pre-alert not found')
+    a = _find(public_id)
     if a.status != 'pending':
         raise conflict('This pre-alert has already been answered')
     a.status = 'accepted' if decision == 'accept' else 'declined'

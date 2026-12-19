@@ -7,6 +7,7 @@ import { bundledRegistry, getHospitals, useRequest } from '@/shared/api';
 import { getLastAlertHospital } from '@/shared/api/lastAlert';
 import { useInbox } from './hooks/useInbox';
 import { PrealertCard } from './components/PrealertCard';
+import { DutyCard } from './components/DutyCard';
 
 export function HospitalScreen() {
   const { space } = useTheme();
@@ -89,6 +90,7 @@ export function HospitalScreen() {
             onReply={(d) => inbox.reply(a.id, d)}
           />
         ))}
+        <DutyCard key={hospitalId} hospitalId={hospitalId} />
       </View>
     </Screen>
   );

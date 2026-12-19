@@ -61,6 +61,30 @@ export interface MatchRequest {
   origin_id?: string;
   from_hospital_id?: string;
   period: Period;
+  flood?: FloodSetting;
+}
+
+export type FloodSetting = 'auto' | 'on' | 'off';
+
+export interface Conditions {
+  period: Period;
+  rain_mm_h: number | null;
+  flood_mode: boolean;
+  source: string;
+}
+
+export type DutyService = 'cath' | 'neuro' | 'trauma' | 'er';
+
+export interface DutyStatus {
+  service: DutyService;
+  available: boolean;
+  minutes_old: number;
+}
+
+export interface DutyRequest {
+  hospital_id: string;
+  service: DutyService;
+  available: boolean;
 }
 
 export interface ClockGate {
@@ -95,6 +119,9 @@ export interface MatchResult {
   within_budget: boolean;
   expected_min: number;
   learned: boolean;
+  flood?: { state: 'clear' | 'detour' | 'flooded_no_detour'; zones: string[] } | null;
+  slow_roads?: string[];
+  specialist?: 'on_duty' | 'off_duty' | null;
 }
 
 export interface Excluded {
@@ -110,6 +137,7 @@ export interface MatchResponse {
   clock_gate: ClockGate;
   results: MatchResult[];
   excluded: Excluded[];
+  flood_mode?: boolean;
 }
 
 export interface PrealertRequest {
@@ -132,6 +160,7 @@ export interface Prealert {
   created_at: string;
   simulated: boolean;
   reply?: { decision: 'accept' | 'decline'; at: string } | null;
+  eta_updated_at?: string | null;
 }
 
 export type Decision = 'accept' | 'decline';
