@@ -1,4 +1,5 @@
 import React from 'react';
+import { Platform } from 'react-native';
 import Svg, { Circle, Path, Rect } from 'react-native-svg';
 import { useTheme } from '../theme';
 
@@ -132,8 +133,7 @@ export function Icon({ name, size = DEFAULT_SIZE, color }: IconProps) {
       strokeWidth={STROKE}
       strokeLinecap="round"
       strokeLinejoin="round"
-      accessible={false}
-      importantForAccessibility="no-hide-descendants"
+      {...(Platform.OS === 'web' ? {} : { accessible: false, importantForAccessibility: 'no-hide-descendants' as const })}
     >
       <Glyph name={name} />
     </Svg>

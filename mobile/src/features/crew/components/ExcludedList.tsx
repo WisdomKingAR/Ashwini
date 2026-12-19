@@ -12,7 +12,7 @@ export function ExcludedList({ items }: { items: Excluded[] }) {
     <View style={{ gap: space['2'] }}>
       <Button
         variant="secondary"
-        label={open ? `Hide excluded (${items.length})` : `Excluded (${items.length})`}
+        label={open ? 'Hide hospitals that cannot treat this' : `${items.length} hospitals cannot treat this`}
         onPress={() => setOpen((o) => !o)}
         fullWidth
       />

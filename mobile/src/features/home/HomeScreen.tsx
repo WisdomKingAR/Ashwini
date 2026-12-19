@@ -10,6 +10,7 @@ export type HomeScreenProps = {
   serverStatus?: ServerStatus;
   onTryCrew: () => void;
   onSeeEvidence: () => void;
+  onOpenHospital: () => void;
 };
 
 const MAX_WIDTH = 560;
@@ -36,7 +37,7 @@ const MAX_MINUTES = 32;
 const REAL = ['Hospital locations', 'Road times', 'Registry evidence'];
 const SIMULATED = ['Availability', 'Replies', 'Traffic', 'Results'];
 
-function HeroContent({ onTryCrew, onSeeEvidence, topInset }: { onTryCrew: () => void; onSeeEvidence: () => void; topInset: number }) {
+function HeroContent({ onTryCrew, onOpenHospital, topInset }: { onTryCrew: () => void; onOpenHospital: () => void; topInset: number }) {
   const { space } = useTheme();
   const { width } = useWindowDimensions();
   const stacked = width < STACK_BELOW;
@@ -49,14 +50,14 @@ function HeroContent({ onTryCrew, onSeeEvidence, topInset }: { onTryCrew: () => 
         gap: space['4'],
       }}
     >
-      <Text variant="display">Send the ambulance where care is ready</Text>
-      <Text tone="muted">Pick the hospital that can treat the case, with travel time and a pre-alert.</Text>
+      <Text variant="display">Where should this ambulance go?</Text>
+      <Text tone="muted">Find a hospital that can treat the case and warn it before you arrive.</Text>
       <View style={[stacked ? styles.stack : styles.row, { gap: space['3'] }]}>
         <View style={stacked ? undefined : styles.grow}>
-          <Button label="Try the crew screen" onPress={onTryCrew} fullWidth icon="ambulance" />
+          <Button label="New emergency" onPress={onTryCrew} fullWidth icon="ambulance" />
         </View>
         <View style={stacked ? undefined : styles.grow}>
-          <Button label="See the evidence" onPress={onSeeEvidence} variant="secondary" fullWidth />
+          <Button label="Hospital inbox" onPress={onOpenHospital} variant="secondary" fullWidth icon="hospital" />
         </View>
       </View>
       <SimulatedChip />
@@ -64,7 +65,7 @@ function HeroContent({ onTryCrew, onSeeEvidence, topInset }: { onTryCrew: () => 
   );
 }
 
-export function HomeScreen({ serverStatus = 'ok', onTryCrew, onSeeEvidence }: HomeScreenProps) {
+export function HomeScreen({ serverStatus = 'ok', onTryCrew, onSeeEvidence, onOpenHospital }: HomeScreenProps) {
   const { colors, space, radius } = useTheme();
   const insets = useSafeAreaInsets();
   const { width: windowWidth, height: windowHeight } = useWindowDimensions();
@@ -79,7 +80,7 @@ export function HomeScreen({ serverStatus = 'ok', onTryCrew, onSeeEvidence }: Ho
         <View style={[styles.column, { maxWidth: MAX_WIDTH }]}>
           {/* The hero is a bright clinical day scene. */}
           <HeroScene width={heroWidth} minHeight={windowHeight * HERO_HEIGHT_SHARE}>
-            <HeroContent onTryCrew={onTryCrew} onSeeEvidence={onSeeEvidence} topInset={insets.top} />
+            <HeroContent onTryCrew={onTryCrew} onOpenHospital={onOpenHospital} topInset={insets.top} />
           </HeroScene>
 
           <View style={{ padding: space['4'], gap: space['6'] }}>
@@ -140,6 +141,7 @@ export function HomeScreen({ serverStatus = 'ok', onTryCrew, onSeeEvidence }: Ho
                 <Text variant="caption" tone="muted">
                   Simulated mean minutes to a hospital that can take the case. Not a real world result.
                 </Text>
+                <Button label="See the evidence" onPress={onSeeEvidence} variant="secondary" fullWidth />
               </View>
             </Card>
 

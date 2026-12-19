@@ -2,11 +2,28 @@ import React, { useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { Icon, Text, Button } from '@/shared/ui';
 import { useTheme } from '@/shared/theme';
-import type { Origin, OriginPreset } from '@/shared/api';
+import type { Hospital, Origin, OriginPreset } from '@/shared/api';
+
+/** "far hospital example. Nearest data point to ..." becomes "Far hospital example". */
+const plainNote = (note: string) => {
+  const first = note.split('. ')[0];
+  return first.charAt(0).toUpperCase() + first.slice(1);
+};
+
+/** Name an unlabelled road point by the closest hospital instead of showing coordinates. */
+const describe = (o: Origin, hospitals: Hospital[]) => {
+  let best: { name: string; km: number } | null = null;
+  for (const h of hospitals) {
+    const km = Math.hypot(h.lat - o.lat, (h.lon - o.lon) * Math.cos((o.lat * Math.PI) / 180)) * 111;
+    if (!best || km < best.km) best = { name: h.name, km };
+  }
+  return best ? `${best.km.toFixed(1)} km from ${best.name}` : 'Point on the road network';
+};
 
 type Props = {
   presets: OriginPreset[];
   origins: Origin[];
+  hospitals: Hospital[];
   selectedId: string | null;
   onSelect: (originId: string) => void;
 };
@@ -47,7 +64,7 @@ function Row({ title, subtitle, selected, onPress }: { title: string; subtitle?:
   );
 }
 
-export function PlacePicker({ presets, origins, selectedId, onSelect }: Props) {
+export function PlacePicker({ presets, origins, hospitals, selectedId, onSelect }: Props) {
   const { space } = useTheme();
   const [more, setMore] = useState(false);
   const presetIds = new Set(presets.map((p) => p.origin_id));
@@ -55,7 +72,7 @@ export function PlacePicker({ presets, origins, selectedId, onSelect }: Props) {
   return (
     <View style={{ gap: space['2'] }}>
       {presets.map((p) => (
-        <Row key={p.id} title={p.label} subtitle={p.note} selected={selectedId === p.origin_id} onPress={() => onSelect(p.origin_id)} />
+        <Row key={p.id} title={p.label} subtitle={plainNote(p.note)} selected={selectedId === p.origin_id} onPress={() => onSelect(p.origin_id)} />
       ))}
       <Button
         variant="quiet"
@@ -66,8 +83,7 @@ export function PlacePicker({ presets, origins, selectedId, onSelect }: Props) {
         ? others.map((o) => (
             <Row
               key={o.id}
-              title={o.label ?? `${o.lat.toFixed(3)}, ${o.lon.toFixed(3)}`}
-              subtitle={o.label ? `${o.lat.toFixed(3)}, ${o.lon.toFixed(3)}` : 'Point on the road network'}
+              title={o.label ?? describe(o, hospitals)}
               selected={selectedId === o.id}
               onPress={() => onSelect(o.id)}
             />

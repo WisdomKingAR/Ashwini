@@ -1,6 +1,6 @@
 import React from 'react';
 import { Pressable, Text as RNText, View } from 'react-native';
-import { inset, raised, useTheme } from '@/shared/theme';
+import { inset, raised, useTheme } from '../theme';
 
 type Props<T extends string> = {
   options: { value: T; label: string }[];

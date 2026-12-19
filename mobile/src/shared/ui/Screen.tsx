@@ -7,11 +7,15 @@ export type ScreenProps = {
   children: React.ReactNode;
   scroll?: boolean;
   padded?: boolean;
+  /** Fixed above the scroll area, for a back bar. */
+  header?: React.ReactNode;
+  /** Fixed below the scroll area, for the main action. */
+  footer?: React.ReactNode;
 };
 
 const MAX_WIDTH = 560;
 
-export function Screen({ children, scroll = false, padded = true }: ScreenProps) {
+export function Screen({ children, scroll = false, padded = true, header, footer }: ScreenProps) {
   const { colors, space } = useTheme();
   const insets = useSafeAreaInsets();
   const padding = padded ? space['4'] : 0;
@@ -28,6 +32,11 @@ export function Screen({ children, scroll = false, padded = true }: ScreenProps)
 
   return (
     <View style={[styles.root, frame, { backgroundColor: colors.background }]}>
+      {header ? (
+        <View style={[styles.bar, { paddingHorizontal: space['4'], paddingVertical: space['2'], borderBottomWidth: 1, borderColor: colors.line, backgroundColor: colors.surface }]}>
+          {header}
+        </View>
+      ) : null}
       {scroll ? (
         <ScrollView
           style={styles.scroll}
@@ -40,6 +49,11 @@ export function Screen({ children, scroll = false, padded = true }: ScreenProps)
       ) : (
         inner
       )}
+      {footer ? (
+        <View style={[styles.bar, { padding: space['3'], borderTopWidth: 1, borderColor: colors.line, backgroundColor: colors.surface }]}>
+          {footer}
+        </View>
+      ) : null}
     </View>
   );
 }
@@ -50,5 +64,6 @@ const styles = StyleSheet.create({
   root: { flex: 1 },
   scroll: { alignSelf: 'stretch' },
   scrollContent: { flexGrow: 1 },
+  bar: { width: '100%', maxWidth: MAX_WIDTH, alignSelf: 'center' },
   column: { flex: 1, width: '100%', maxWidth: MAX_WIDTH, alignSelf: 'center' },
 });

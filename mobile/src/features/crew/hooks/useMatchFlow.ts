@@ -9,11 +9,14 @@ import {
   type MatchResult,
   type Period,
 } from '@/shared/api';
+import { setLastAlertHospital } from '@/shared/api/lastAlert';
 import type { ReplyState, SendState } from '../types';
 
-// 20 seconds real time stands for 4 simulated minutes without a reply.
+// 45 seconds real time stands for 4 simulated minutes without a reply. A late reply still counts.
 const POLL_MS = 3000;
-const NO_REPLY_MS = 20000;
+const NO_REPLY_MS = 45000;
+
+const isOpen = (s: ReplyState) => s === 'waiting' || s === 'no_reply';
 
 type Tracked = { id: string; sentAt: number; state: ReplyState };
 type Sendable = Pick<MatchResult, 'hospital_id' | 'time_typical_min'>;
@@ -70,6 +73,7 @@ export function useMatchFlow() {
           origin_id: originId,
         });
         if (gen !== generation.current) return;
+        setLastAlertHospital(r.hospital_id);
         setSendStates((s) => ({ ...s, [r.hospital_id]: 'sent' }));
         setReplies((rs) => ({ ...rs, [r.hospital_id]: { id: created.id, sentAt: Date.now(), state: 'waiting' } }));
       } catch {
@@ -80,28 +84,28 @@ export function useMatchFlow() {
     [],
   );
 
-  const waiting = Object.values(replies).some((v) => v.state === 'waiting');
+  const waiting = Object.values(replies).some((v) => isOpen(v.state));
 
   // Poll pending replies every 3 seconds. Stops when none are pending, on unmount, or on a new search.
   useEffect(() => {
     if (!waiting) return;
     const gen = generation.current;
     const tick = async () => {
-      const pending = Object.entries(repliesRef.current).filter(([, v]) => v.state === 'waiting');
+      const pending = Object.entries(repliesRef.current).filter(([, v]) => isOpen(v.state));
       for (const [hospitalId, tracked] of pending) {
-        let next: ReplyState = 'waiting';
+        let next: ReplyState = tracked.state;
         try {
           const p = await getPrealert(hospitalId, tracked.id);
           if (p.status === 'accepted') next = 'accepted';
           else if (p.status === 'declined') next = 'declined';
         } catch {
-          // Keep waiting; the 20 second limit still applies.
+          // Keep waiting; the time limit still applies.
         }
         if (next === 'waiting' && Date.now() - tracked.sentAt >= NO_REPLY_MS) next = 'no_reply';
         if (gen !== generation.current) return;
-        if (next === 'waiting') continue;
+        if (next === tracked.state) continue;
         setReplies((rs) =>
-          rs[hospitalId]?.id === tracked.id && rs[hospitalId].state === 'waiting'
+          rs[hospitalId]?.id === tracked.id && rs[hospitalId].state === tracked.state
             ? { ...rs, [hospitalId]: { ...tracked, state: next } }
             : rs,
         );

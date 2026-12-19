@@ -1,8 +1,10 @@
-import React, { useState } from 'react';
+import React, { useCallback, useRef, useState } from 'react';
 import { View } from 'react-native';
-import { EmptyState, ErrorState, Loading, Chip, Screen, SimulatedChip, Text } from '@/shared/ui';
+import { useFocusEffect } from 'expo-router';
+import { EmptyState, ErrorState, Loading, Button, Card, Chip, Screen, SimulatedChip, Text } from '@/shared/ui';
 import { useTheme } from '@/shared/theme';
 import { bundledRegistry, getHospitals, useRequest } from '@/shared/api';
+import { getLastAlertHospital } from '@/shared/api/lastAlert';
 import { useInbox } from './hooks/useInbox';
 import { PrealertCard } from './components/PrealertCard';
 
@@ -17,7 +19,20 @@ export function HospitalScreen() {
   });
   const hospitals = registry.data ?? bundledRegistry.hospitals;
   const [hospitalId, setHospitalId] = useState(hospitals[0].id);
+  const [picking, setPicking] = useState(false);
   const inbox = useInbox(hospitalId);
+
+  // Open on the hospital that was just alerted, once per new alert.
+  const followed = useRef<string | null>(null);
+  useFocusEffect(
+    useCallback(() => {
+      const last = getLastAlertHospital();
+      if (last && last !== followed.current) {
+        followed.current = last;
+        setHospitalId(last);
+      }
+    }, []),
+  );
   const hospital = hospitals.find((h) => h.id === hospitalId) ?? hospitals[0];
 
   return (
@@ -30,15 +45,29 @@ export function HospitalScreen() {
         </Text>
       </View>
 
-      <View style={{ marginTop: space['4'], gap: space['2'] }}>
-        <Text variant="label" tone="muted">
-          Hospital
-        </Text>
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space['2'] }}>
-          {hospitals.map((h) => (
-            <Chip key={h.id} label={h.name} selected={h.id === hospitalId} onPress={() => setHospitalId(h.id)} />
-          ))}
-        </View>
+      <View style={{ marginTop: space['4'] }}>
+        <Card>
+          <View style={{ gap: space['2'] }}>
+            <Text variant="caption" tone="muted">You are answering as</Text>
+            <Text variant="heading">{hospital.name}</Text>
+            <Button label={picking ? 'Close' : 'Change hospital'} variant="secondary" onPress={() => setPicking((v) => !v)} />
+            {picking ? (
+              <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space['2'] }}>
+                {hospitals.map((h) => (
+                  <Chip
+                    key={h.id}
+                    label={h.name}
+                    selected={h.id === hospitalId}
+                    onPress={() => {
+                      setHospitalId(h.id);
+                      setPicking(false);
+                    }}
+                  />
+                ))}
+              </View>
+            ) : null}
+          </View>
+        </Card>
       </View>
 
       <View style={{ marginTop: space['5'], gap: space['3'] }}>

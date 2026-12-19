@@ -1,5 +1,6 @@
 import React from 'react';
 import { View } from 'react-native';
+import { router } from 'expo-router';
 import { Badge, Button, Text } from '@/shared/ui';
 import { useTheme } from '@/shared/theme';
 import type { ReplyState } from '../types';
@@ -14,7 +15,12 @@ export function ReplyStatus({ state, onRerank, onResend }: Props) {
   const { space } = useTheme();
   return (
     <View style={{ gap: space['2'] }}>
-      {state === 'waiting' ? <Badge label="Waiting for reply" tone="caution" icon="clock" /> : null}
+      {state === 'waiting' ? (
+        <>
+          <Badge label="Pre-alert sent, waiting for reply" tone="caution" icon="clock" />
+          <Button label="Reply as the hospital (demo)" icon="hospital" variant="secondary" onPress={() => router.push('/hospital')} fullWidth />
+        </>
+      ) : null}
       {state === 'accepted' ? <Badge label="Accepted" tone="ready" icon="check" /> : null}
       {state === 'declined' ? (
         <>

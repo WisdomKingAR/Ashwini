@@ -8,37 +8,34 @@ import { ReplyStatus } from './ReplyStatus';
 
 type Props = {
   result: MatchResult;
+  best?: boolean;
   sendState?: SendState;
   replyState?: ReplyState;
   onSend: () => void;
   onRerank?: () => void;
 };
 
-export function ResultCard({ result, sendState, replyState, onSend, onRerank }: Props) {
+export function ResultCard({ result, best = false, sendState, replyState, onSend, onRerank }: Props) {
   const { space } = useTheme();
   const range = `${Math.round(result.time_typical_min)} to ${Math.round(result.time_slow_min)} min`;
   return (
-    <Card tone={result.rank === 1 && result.within_budget ? 'ready' : 'default'}>
+    <Card tone={best && result.within_budget ? 'ready' : 'default'}>
       <View style={{ gap: space['2'] }}>
+        {best ? <Text variant="label" tone="primary" weight="bold">Best choice</Text> : null}
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: space['2'] }}>
           <View style={{ flex: 1 }}>
             <Text variant="heading">{`${result.rank}. ${result.name}`}</Text>
             <Text variant="caption" tone="muted">{`${result.area}, ${result.owner}`}</Text>
           </View>
-          <Text variant="title">{range}</Text>
+          <Text variant="heading">{range}</Text>
         </View>
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space['2'], alignItems: 'center' }}>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: space['4'], alignItems: 'center' }}>
           <EvidenceMark evidence={result.evidence} showLabel />
-          {result.within_budget ? (
-            <Badge label="Within budget" tone="ready" icon="check" />
-          ) : (
-            <Badge label="Over budget" tone="alert" icon="clock" />
-          )}
-          {result.learned ? <Badge label="Learned from replies" tone="primary" icon="bell" /> : null}
+          <Text variant="caption" tone={result.within_budget ? 'ready' : 'alert'} weight="bold">
+            {result.within_budget ? 'Within time limit' : 'Over time limit'}
+          </Text>
+          {result.learned ? <Text variant="caption" tone="muted">Updated by hospital replies</Text> : null}
         </View>
-        <Text variant="caption" tone="muted">
-          {`Typical to slow road time. Registry belief ${result.belief.toFixed(2)}.`}
-        </Text>
         {replyState ? (
           <ReplyStatus state={replyState} onRerank={onRerank} onResend={onSend} />
         ) : sendState === 'sent' ? (
@@ -47,6 +44,7 @@ export function ResultCard({ result, sendState, replyState, onSend, onRerank }: 
           <Button
             label="Send pre-alert"
             icon="bell"
+            variant={best ? 'primary' : 'secondary'}
             onPress={onSend}
             loading={sendState === 'sending'}
             fullWidth

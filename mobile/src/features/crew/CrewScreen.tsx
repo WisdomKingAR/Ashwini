@@ -1,5 +1,6 @@
-import React, { useState } from 'react';
-import { View } from 'react-native';
+import React, { useCallback, useState } from 'react';
+import { BackHandler, View } from 'react-native';
+import { useFocusEffect } from 'expo-router';
 import { Button, Chip, EmptyState, ErrorState, Loading, Screen, SimulatedChip, Text } from '@/shared/ui';
 import { useTheme } from '@/shared/theme';
 import { CONDITIONS, PERIODS, type AgeBand, type Condition, type Period } from '@/shared/api';
@@ -12,6 +13,12 @@ import { ResultCard } from './components/ResultCard';
 import { ExcludedList } from './components/ExcludedList';
 import { ClockGateBanner } from './components/ClockGateBanner';
 import { MapView } from './components/MapView';
+import { Segmented } from '@/shared/ui/Segmented';
+
+const VIEW_MODES: { value: ViewMode; label: string }[] = [
+  { value: 'list', label: 'List' },
+  { value: 'map', label: 'Map' },
+];
 
 export function CrewScreen() {
   const { space } = useTheme();
@@ -22,6 +29,20 @@ export function CrewScreen() {
   const [ageBand, setAgeBand] = useState<AgeBand>(DEFAULT_AGE_BAND);
   const [originId, setOriginId] = useState<string | null>(null);
   const [mode, setMode] = useState<ViewMode>('list');
+  const [editing, setEditing] = useState(true);
+  const showResults = !editing && (flow.result !== null || flow.loading || flow.error !== null);
+
+  // Android back button returns from the results to the case form.
+  useFocusEffect(
+    useCallback(() => {
+      if (!showResults) return;
+      const sub = BackHandler.addEventListener('hardwareBackPress', () => {
+        setEditing(true);
+        return true;
+      });
+      return () => sub.remove();
+    }, [showResults]),
+  );
 
   const originList = origins.data?.origins ?? [];
   const selectedOrigin = originList.find((o) => o.id === originId) ?? null;
@@ -50,111 +71,118 @@ export function CrewScreen() {
     declinedCount > 0 &&
     (match.results.length === 0 || match.results.every((r) => flow.replyStates[r.hospital_id] === 'declined'));
   const er = match?.clock_gate.stabilise_status === 'ok' ? match.clock_gate.stabilise_at : null;
+  const summary = `${CONDITIONS.find((c) => c.value === condition)?.label}, ${origins.data.presets.find((p) => p.origin_id === originId)?.label ?? selectedOrigin?.label ?? 'chosen point'}`;
+  const when = `${PERIODS.find((p) => p.value === period)?.label}, age ${ageBand}`;
+  const find = () => {
+    if (!originId) return;
+    setEditing(false);
+    setMode('list');
+    flow.run(condition, originId, period);
+  };
+
+  if (!showResults) {
+    return (
+      <Screen
+        key="form"
+        scroll
+        footer={
+          <Button label={originId ? 'Find hospitals' : 'Choose a place first'} icon="hospital" onPress={find} disabled={!ready} fullWidth />
+        }
+      >
+        <View style={{ gap: space['2'] }}>
+          <Text variant="title">New emergency</Text>
+          <SimulatedChip label="Simulated availability and traffic" />
+        </View>
+
+        <FormSection title="What happened">
+          <ChipRow>
+            {CONDITIONS.map((c) => (
+              <Chip key={c.value} label={c.label} icon={c.icon} selected={condition === c.value} onPress={() => setCondition(c.value)} />
+            ))}
+          </ChipRow>
+        </FormSection>
+
+        <FormSection title="Where is the patient">
+          <PlacePicker presets={origins.data.presets} origins={originList} hospitals={hospitals} selectedId={originId} onSelect={setOriginId} />
+        </FormSection>
+
+        <FormSection title="Time of day">
+          <ChipRow>
+            {PERIODS.map((p) => (
+              <Chip key={p.value} label={p.label} selected={period === p.value} onPress={() => setPeriod(p.value)} />
+            ))}
+          </ChipRow>
+        </FormSection>
+
+        <FormSection title="Patient age (sent with the pre-alert)">
+          <ChipRow>
+            {AGE_BANDS.map((a) => (
+              <Chip key={a} label={a} selected={ageBand === a} onPress={() => setAgeBand(a)} />
+            ))}
+          </ChipRow>
+        </FormSection>
+      </Screen>
+    );
+  }
+
   return (
-    <Screen scroll>
-      <View style={{ gap: space['2'] }}>
-        <Text variant="title">Find hospitals</Text>
-        <SimulatedChip label="Simulated availability and traffic" />
-        <Text variant="caption" tone="muted">
-          Decision support only. The dispatcher decides.
-        </Text>
-      </View>
-
-      <FormSection title="Condition">
-        <ChipRow>
-          {CONDITIONS.map((c) => (
-            <Chip key={c.value} label={c.label} icon={c.icon} selected={condition === c.value} onPress={() => setCondition(c.value)} />
-          ))}
-        </ChipRow>
-      </FormSection>
-
-      <FormSection title="Where is the patient">
-        <PlacePicker presets={origins.data.presets} origins={originList} selectedId={originId} onSelect={setOriginId} />
-      </FormSection>
-
-      <FormSection title="Time of day">
-        <ChipRow>
-          {PERIODS.map((p) => (
-            <Chip key={p.value} label={p.label} selected={period === p.value} onPress={() => setPeriod(p.value)} />
-          ))}
-        </ChipRow>
-      </FormSection>
-
-      <FormSection title="Patient age band (sent with the pre-alert)">
-        <ChipRow>
-          {AGE_BANDS.map((a) => (
-            <Chip key={a} label={a} selected={ageBand === a} onPress={() => setAgeBand(a)} />
-          ))}
-        </ChipRow>
-      </FormSection>
-
-      <View style={{ marginTop: space['5'], gap: space['2'] }}>
-        <Button
-          label="Find hospitals"
-          icon="hospital"
-          onPress={() => originId && flow.run(condition, originId, period)}
-          disabled={!ready}
-          loading={flow.loading}
-          fullWidth
-        />
-        {originId === null ? (
-          <Text variant="caption" tone="muted">
-            Choose a place first.
-          </Text>
-        ) : null}
-      </View>
-
-      <View style={{ marginTop: space['5'], gap: space['3'] }}>
+    <Screen
+      key="results"
+      scroll
+      header={
+        <View style={{ gap: space['1'] }}>
+          <Button label="Change case" variant="quiet" onPress={() => setEditing(true)} />
+          <Text variant="heading">{summary}</Text>
+          <Text variant="caption" tone="muted">{when}</Text>
+        </View>
+      }
+    >
+      <View style={{ gap: space['3'] }}>
         {flow.loading ? <Loading label="Ranking hospitals" /> : null}
-        {flow.error ? <ErrorState message={flow.error} onRetry={() => originId && flow.run(condition, originId, period)} /> : null}
+        {flow.error ? <ErrorState message={flow.error} onRetry={find} /> : null}
         {match && !flow.loading ? (
           <>
-            <ClockGateBanner
-              match={match}
-              sendState={er ? flow.sendStates[er.hospital_id] : undefined}
-              replyState={er ? flow.replyStates[er.hospital_id] : undefined}
-              onPrealertStabilise={() =>
-                er && originId && flow.sendPrealert(er, match.request.condition, originId, ageBand)
-              }
-              onRerank={rerank}
-            />
-            <ChipRow>
-              <Chip label="List" icon="list" selected={mode === 'list'} onPress={() => setMode('list')} />
-              <Chip label="Map" icon="map" selected={mode === 'map'} onPress={() => setMode('map')} />
-            </ChipRow>
+            <Segmented options={VIEW_MODES} value={mode} onChange={setMode} />
             {declinedCount > 0 ? (
               <Text variant="caption" tone="muted">
                 {`${declinedCount} ${declinedCount === 1 ? 'hospital' : 'hospitals'} declined so far`}
               </Text>
             ) : null}
-            {allDeclined ? (
-              <EmptyState title="No hospital accepted" body="Call the dispatcher." />
-            ) : null}
+            {allDeclined ? <EmptyState title="No hospital accepted" body="Call the dispatcher." /> : null}
             {match.results.length === 0 && declinedCount === 0 ? (
               <EmptyState
                 title="No listed hospital can take this case"
                 body="No listed hospital has a registry claim for this service. Call the dispatcher."
               />
-            ) : match.results.length === 0 ? null : mode === 'map' && selectedOrigin ? (
-              <MapView
-                hospitals={hospitals}
-                origin={selectedOrigin}
-                results={match.results}
-                stabiliseId={er?.hospital_id}
-              />
+            ) : null}
+            {match.results.length > 0 && mode === 'map' && selectedOrigin ? (
+              <MapView hospitals={hospitals} origin={selectedOrigin} results={match.results} stabiliseId={er?.hospital_id} />
             ) : (
-              match.results.map((r) => (
-                <ResultCard
-                  key={r.hospital_id}
-                  result={r}
-                  sendState={flow.sendStates[r.hospital_id]}
-                  replyState={flow.replyStates[r.hospital_id]}
+              <>
+                <ClockGateBanner
+                  match={match}
+                  sendState={er ? flow.sendStates[er.hospital_id] : undefined}
+                  replyState={er ? flow.replyStates[er.hospital_id] : undefined}
+                  onPrealertStabilise={() => er && originId && flow.sendPrealert(er, match.request.condition, originId, ageBand)}
                   onRerank={rerank}
-                  onSend={() => originId && flow.sendPrealert(r, match.request.condition, originId, ageBand)}
                 />
-              ))
+                {match.results.length > 0 ? (
+                  <Text variant="caption" tone="muted">Ranked by travel time and how sure we are of the service. Times are usual to slow road time.</Text>
+                ) : null}
+                {match.results.map((r, i) => (
+                  <ResultCard
+                    key={r.hospital_id}
+                    result={r}
+                    best={i === 0 && !er}
+                    sendState={flow.sendStates[r.hospital_id]}
+                    replyState={flow.replyStates[r.hospital_id]}
+                    onRerank={rerank}
+                    onSend={() => originId && flow.sendPrealert(r, match.request.condition, originId, ageBand)}
+                  />
+                ))}
+                <ExcludedList items={match.excluded} />
+              </>
             )}
-            <ExcludedList items={match.excluded} />
           </>
         ) : null}
       </View>

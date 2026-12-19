@@ -10,6 +10,7 @@ export default function HomeRoute() {
       serverStatus={status}
       onTryCrew={() => router.push('/crew')}
       onSeeEvidence={() => router.push('/evidence')}
+      onOpenHospital={() => router.push('/hospital')}
     />
   );
 }

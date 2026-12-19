@@ -10,7 +10,7 @@ import {
   useRequest,
 } from '@/shared/api';
 import { VIEWS, type EvidenceView } from './types';
-import { Segmented } from './components/Segmented';
+import { Segmented } from '@/shared/ui/Segmented';
 import { RegistryView } from './components/RegistryView';
 import { LearnedView } from './components/LearnedView';
 import { ResultsView } from './components/ResultsView';
