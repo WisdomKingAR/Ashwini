@@ -8,6 +8,7 @@ Rule (sim: learn_n0, learn_decay, and the S / Nn update in world()):
 from django.db import transaction
 from django.db.models import F
 
+from features.prealert.models import PreAlert
 from features.registry import service as registry
 
 from .models import LedgerCell
@@ -76,4 +77,6 @@ def params():
 
 
 def reset():
+    """Start the demo again: forget learned beliefs and clear the pre-alert inbox."""
     LedgerCell.objects.all().delete()
+    PreAlert.objects.all().delete()
