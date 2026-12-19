@@ -1,19 +1,40 @@
-"""Matching: capability gate, expected time ranking, clock gate. Decision support only; the dispatcher decides."""
+"""Matching: capability gate, expected time ranking, clock gate. Decision support only; the dispatcher decides.
+
+The app implements a SIMPLIFIED version of the simulated policy ASHWINI (data/sim/ashwini_sim_reference.py):
+no live availability feed, it learns only from pre-alert replies, and the ledger decays per reply. The minutes in
+the deck belong to the simulated policy, not to this API.
+
+Eligibility is static: a hospital is eligible when its registry PRIOR for the service is >= 0.5. The learned belief
+never gates. Learning only moves `belief` and `expected_min`, so a hospital with a partial claim stays eligible
+forever and a decline just pushes it down the ranking.
+"""
 from config.api import bad_request
 from features.learning import service as learning
 from features.registry import service as registry
 from features.routing import service as routing
 
-GATE_BELIEF = 0.5   # sim policy B1: candidates are hospitals with registry belief >= .5 for the service
-ALT = 12.0          # sim BASE["ALT"]: planning estimate of extra minutes after a failed first choice
+GATE_PRIOR = 0.5    # sim policy B1: candidates are hospitals with registry prior >= .5 for the service
+
+# Ranking constants, from the simulation reference (c = eta + (1 - pok) * (R + ALT), pok = belief * availability).
+R = 4.0             # sim BASE["R"] (line 48): minutes until a hospital replies to a pre-alert
+ALT = 12.0          # sim BASE["ALT"] (line 50): planning estimate of extra minutes after a failed first choice
+PRIVATE_IDS = ('fortis', 'lilavati', 'hinduja')   # sim PRIVATE (line 32)
+AVAIL_PRIVATE = 0.80        # sim avail_prior (lines 33 to 35): private hospitals
+AVAIL_BIG_MUNICIPAL = 0.45  # municipal with mcgm_beds >= 1000
+AVAIL_OTHER_MUNICIPAL = 0.65
+BIG_MUNICIPAL_BEDS = 1000
 
 # ILLUSTRATIVE budgets in minutes, pending a clinician. Not medical guidance.
 BUDGET_MIN = {'heart_attack': 45, 'stroke': 45, 'injury': 30, 'other': 30}
 
 CONDITIONS = tuple(BUDGET_MIN)
 
-ADVICE = ('Stabilise first at the nearest emergency department, send a pre-alert for transfer. '
-          'Dispatcher decides. Budget is illustrative, not clinician reviewed.')
+CAVEAT = 'Budget is illustrative, not clinician reviewed.'
+ADVICE_STABILISE = ('Stabilise first at the nearest emergency department, send a pre-alert for transfer. '
+                    'Dispatcher decides. ' + CAVEAT)
+ADVICE_DIRECT_ER = 'Go direct. The nearest emergency department can also treat this case. ' + CAVEAT
+ADVICE_WITHIN = 'Go directly to the top ranked hospital and send a pre-alert. Dispatcher decides. ' + CAVEAT
+ADVICE_NONE = ('No listed hospital has a registry claim for this service. Call the dispatcher. ' + CAVEAT)
 
 
 def validate(data):
@@ -31,12 +52,19 @@ def validate(data):
     return data['condition'], origin, data['period']
 
 
-def _expected_min(typical, belief):
-    """Port of the ASHWINI chooser in make_ashwini() of the sim reference:
-        c = eta(pos, o, m, h) + (1 - pok) * (R + ALT)
-    Here eta is the typical drive time and pok is the registry belief. The contract keeps only the ALT=12
-    penalty weighted by (1 - belief); the sim's extra R (reply wait) is dropped because the app ranks before any reply."""
-    return typical + (1.0 - belief) * ALT
+def availability_prior(hospital_id):
+    """Chance the hospital can take a new case right now (sim avail_prior). Internal, never in the API response."""
+    if hospital_id in PRIVATE_IDS:
+        return AVAIL_PRIVATE
+    return AVAIL_BIG_MUNICIPAL if registry.get(hospital_id)['mcgm_beds'] >= BIG_MUNICIPAL_BEDS else AVAIL_OTHER_MUNICIPAL
+
+
+def _expected_min(typical, belief, hospital_id):
+    """Simplified port of the sim chooser (make_ashwini, line 122):
+        c = eta + (1 - pok) * (R + ALT), with pok = belief * availability_prior
+    eta is the typical drive time. `belief` is the registry prior moved by learning."""
+    pok = belief * availability_prior(hospital_id)
+    return typical + (1.0 - pok) * (R + ALT)
 
 
 def match(condition, origin_id, period):
@@ -48,28 +76,30 @@ def match(condition, origin_id, period):
     for hid in registry.hospital_ids():
         h = registry.get(hid)
         b, learned = beliefs[hid]
-        if b < GATE_BELIEF:
+        prior = registry.prior(hid, service)
+        if prior < GATE_PRIOR:
             excluded.append({'hospital_id': hid, 'name': h['name'],
-                             'reason': 'No registry claim for this service (belief %.2f)' % b})
+                             'reason': 'No registry claim for this service (prior %.2f)' % prior})
             continue
         typical, slow = routing.minutes(origin_id, hid, period)
+        exp = _expected_min(typical, b, hid)
         results.append({
             'hospital_id': hid, 'name': h['name'], 'area': h['area'], 'owner': h['owner'],
             'eligible': True,
-            'gate_reason': 'Registry claims this service (belief 0.50 or more)',
+            'gate_reason': 'Registry claims this service (prior 0.50 or more)',
             'evidence': registry.evidence(hid, service), 'symbol': registry.symbol(hid, service),
             'belief': round(b, 3),
             'time_typical_min': round(typical, 1), 'time_slow_min': round(slow, 1),
             'within_budget': slow <= budget,
-            'expected_min': round(_expected_min(typical, b), 1),
+            'expected_min': round(exp, 1),
             'learned': learned,
-            '_typical': typical, '_slow': slow, '_expected': _expected_min(typical, b),
+            '_typical': typical, '_slow': slow, '_expected': exp,
         })
     results.sort(key=lambda r: r['_expected'])
     for i, r in enumerate(results, start=1):
         r['rank'] = i
 
-    clock = _clock_gate(results, origin_id, period, budget)
+    clock = _clock_gate(condition, results, origin_id, period, budget)
     for r in results:   # internal sort keys must not leak into the response
         for k in ('_typical', '_slow', '_expected'):
             r.pop(k)
@@ -86,40 +116,47 @@ def match(condition, origin_id, period):
     }
 
 
-def _clock_gate(results, origin_id, period, budget):
-    """Fires when the slow case time to the best capable hospital is over the budget.
+def _clock_gate(condition, results, origin_id, period, budget):
+    """Fires when even the fastest eligible hospital is over the budget in the slow case.
 
-    'Best capable' is rank 1 (the hospital ASHWINI would send to), which equals the nearest capable one whenever
-    the beliefs tie. stabilise_at is the nearest hospital by typical time whose ER belief is >= .5."""
+    slow_min_to_nearest_capable is the minimum time_slow_min among eligible hospitals. transfer_to is rank 1
+    (best expected_min). stabilise_at is the nearest emergency department by typical time, only when that
+    hospital is NOT itself eligible for the condition; otherwise null and the advice says go direct."""
     if not results:
         return {'fires': True, 'reason': 'No hospital in the registry passes the capability gate for this condition',
-                'slow_min_to_nearest_capable': None, 'stabilise_at': _stabilise_at(origin_id, period),
-                'transfer_to': None, 'advice': ADVICE}
+                'slow_min_to_nearest_capable': None, 'stabilise_at': None, 'transfer_to': None,
+                'advice': ADVICE_NONE}
+    min_slow = min(r['_slow'] for r in results)
+    if condition == 'other':
+        return {'fires': False, 'reason': 'No clock gate for general emergencies.',
+                'slow_min_to_nearest_capable': round(min_slow, 1), 'stabilise_at': None, 'transfer_to': None,
+                'advice': ADVICE_WITHIN}
+    if min_slow <= budget:
+        return {'fires': False,
+                'reason': 'Nearest capable hospital is about %d min away in the slow case, within the %d min budget' % (round(min_slow), budget),
+                'slow_min_to_nearest_capable': round(min_slow, 1), 'stabilise_at': None, 'transfer_to': None,
+                'advice': ADVICE_WITHIN}
     best = results[0]
-    slow = best['_slow']
-    if slow <= budget:
-        return {'fires': False, 'reason': 'Best capable hospital is about %d min away in the slow case, within the %d min budget' % (round(slow), budget),
-                'slow_min_to_nearest_capable': round(slow, 1), 'stabilise_at': None, 'transfer_to': None,
-                'advice': 'Go directly to the top ranked hospital and send a pre-alert. Dispatcher decides. Budget is illustrative, not clinician reviewed.'}
-    stab = _stabilise_at(origin_id, period)
-    if stab and stab['hospital_id'] == best['hospital_id']:
-        stab = None   # the nearest emergency department is the capable hospital itself, nothing to stabilise at first
+    stab = _stabilise_at(origin_id, period, {r['hospital_id'] for r in results}, best['_slow'])
     return {
         'fires': True,
-        'reason': 'Best capable hospital is about %d min away in the slow case, over the %d min budget' % (round(slow), budget),
-        'slow_min_to_nearest_capable': round(slow, 1),
+        'reason': 'Nearest capable hospital is about %d min away in the slow case, over the %d min budget' % (round(min_slow), budget),
+        'slow_min_to_nearest_capable': round(min_slow, 1),
         'stabilise_at': stab,
         'transfer_to': {'hospital_id': best['hospital_id'], 'name': best['name']},
-        'advice': ADVICE,
+        'advice': ADVICE_STABILISE if stab else ADVICE_DIRECT_ER,
     }
 
 
-def _stabilise_at(origin_id, period):
-    er = learning.belief_map('er')
-    ok = [h for h in registry.hospital_ids() if er[h][0] >= GATE_BELIEF]
+def _stabilise_at(origin_id, period, eligible_ids, transfer_slow):
+    ok = [h for h in registry.hospital_ids() if registry.prior(h, 'er') >= GATE_PRIOR]
     if not ok:
         return None
     hid = min(ok, key=lambda h: routing.minutes(origin_id, h, period)[0])
+    if hid in eligible_ids:
+        return None   # the nearest emergency department can treat the case itself
+    typical = routing.minutes(origin_id, hid, period)[0]
     return {'hospital_id': hid, 'name': registry.name(hid),
-            'time_typical_min': round(routing.minutes(origin_id, hid, period)[0], 1),
-            'emergency_evidence': registry.evidence(hid, 'er')}
+            'time_typical_min': round(typical, 1),
+            'emergency_evidence': registry.evidence(hid, 'er'),
+            'time_saved_min': round(max(0.0, transfer_slow - typical), 1)}

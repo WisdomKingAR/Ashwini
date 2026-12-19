@@ -1,7 +1,7 @@
 """Pre-alerts: create, list, and reply. A reply feeds the learning ledger."""
 import re
 
-from django.db import transaction
+from django.db import IntegrityError, transaction
 from django.utils import timezone
 
 from config.api import bad_request, conflict, not_found
@@ -12,11 +12,11 @@ from features.routing import service as routing
 
 from .models import PreAlert
 
-ALLOWED_FIELDS = ('hospital_id', 'condition', 'age_band', 'eta_min', 'origin_id', 'note')
+ALLOWED_FIELDS = ('hospital_id', 'condition', 'age_band', 'eta_min', 'origin_id')
 REQUIRED_FIELDS = ('hospital_id', 'condition', 'age_band', 'eta_min')
 AGE_BAND = re.compile(r'^(\d{1,3}-\d{1,3}|\d{1,3}\+)$')   # like "50-64" or "65+"
+PUBLIC_ID = re.compile(r'^pa_[0-9a-z]{1,20}$')
 STATUSES = ('pending', 'accepted', 'declined')
-NOTE_MAX = 140
 
 
 def _iso(dt):
@@ -48,13 +48,18 @@ def create(data):
     origin = data.get('origin_id')
     if origin is not None and (not isinstance(origin, str) or not routing.has_origin(origin)):
         fields['origin_id'] = 'unknown origin id'
-    note = data.get('note')
-    if note is not None and (not isinstance(note, str) or len(note) > NOTE_MAX):
-        fields['note'] = 'must be text of at most %d characters; do not include names, phone numbers or addresses' % NOTE_MAX
     if fields:
         raise bad_request('Invalid pre-alert', fields)
-    a = PreAlert.objects.create(hospital_id=data['hospital_id'], condition=data['condition'], age_band=data['age_band'],
-                                eta_min=eta, origin_id=origin, note=note)
+    for _ in range(5):   # a public id collision (same second, same 3 random chars) is rare; retry with a fresh id
+        try:
+            with transaction.atomic():
+                a = PreAlert.objects.create(hospital_id=data['hospital_id'], condition=data['condition'],
+                                            age_band=data['age_band'], eta_min=eta, origin_id=origin)
+            break
+        except IntegrityError:
+            continue
+    else:
+        raise RuntimeError('could not allocate a pre-alert id')
     return serialise(a, with_reply=False)
 
 
@@ -73,8 +78,7 @@ def list_alerts(hospital=None, status=None):
 def reply(public_id, decision):
     if decision not in ('accept', 'decline'):
         raise bad_request('Invalid decision', {'decision': 'must be accept or decline'})
-    m = re.match(r'^pa_(\d+)$', public_id)
-    a = PreAlert.objects.filter(pk=int(m.group(1))).first() if m else None
+    a = PreAlert.objects.filter(public_id=public_id).first() if PUBLIC_ID.match(public_id) else None
     if a is None:
         raise not_found('Pre-alert not found')
     if a.status != 'pending':

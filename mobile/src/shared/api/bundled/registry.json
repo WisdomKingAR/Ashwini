@@ -1,0 +1,376 @@
+{
+ "simulated": false,
+ "hospitals": [
+  {
+   "id": "jj",
+   "name": "JJ Hospital",
+   "area": "Byculla",
+   "owner": "Govt",
+   "lat": 18.9638949,
+   "lon": 72.8347142,
+   "mcgm_beds": 1352,
+   "services": {
+    "er": {
+     "evidence": "partial",
+     "symbol": "◐",
+     "text": "partial: CVTS emergency surgery listed 24x7/on-call (official register)"
+    },
+    "trauma": {
+     "evidence": "partial",
+     "symbol": "◐",
+     "text": "partial: emergency thoracic trauma surgery 24x7/on-call (official register)"
+    },
+    "cath": {
+     "evidence": "not_found",
+     "symbol": "○",
+     "text": "unknown (a search snippet said angiography Mon-Sat 9-4; not seen on the pages I read)"
+    },
+    "neuro": {
+     "evidence": "partial",
+     "symbol": "◐",
+     "text": "partial: only 'surgical assistance to neurosurgery, as scheduled' seen"
+    }
+   },
+   "evidence_level": "official service register; 3 of 28 pages read",
+   "source_urls": [
+    "https://gmcjjh.edu.in/speciality-wise-services/?pg=2",
+    "https://gmcjjh.edu.in/speciality-wise-services/?pg=4",
+    "https://gmcjjh.edu.in/speciality-wise-services/?pg=10"
+   ],
+   "notes": "Register lists 552 services site wide. Only pages 2, 4 and 10 read. No bed count or casualty entry on them. A search snippet gave 1885 beds; not confirmed on a page."
+  },
+  {
+   "id": "kem",
+   "name": "KEM Hospital",
+   "area": "Parel",
+   "owner": "Municipal",
+   "lat": 19.001551,
+   "lon": 72.84218,
+   "mcgm_beds": 2250,
+   "services": {
+    "er": {
+     "evidence": "partial",
+     "symbol": "◐",
+     "text": "unverified (KEM page unreadable; directory says 24x7)"
+    },
+    "trauma": {
+     "evidence": "not_found",
+     "symbol": "○",
+     "text": "unknown"
+    },
+    "cath": {
+     "evidence": "partial",
+     "symbol": "◐",
+     "text": "unverified (directory only)"
+    },
+    "neuro": {
+     "evidence": "stated",
+     "symbol": "●",
+     "text": "yes (department page read; no 24x7 statement; emergency neurosurgery cases listed)"
+    }
+   },
+   "evidence_level": "neurosurgery page read; emergency page unreadable; directory for cath lab",
+   "source_urls": [
+    "https://www.kem.edu/gsmckemh/emergency-medical-services/",
+    "https://kem.edu/neurosurgery",
+    "https://www.hexahealth.com/mumbai/hospital/king-edward-memorial-hospital"
+   ],
+   "notes": "Neurosurgery page read by a fetch helper: department exists, lists emergency trauma and non traumatic cases per day, no 24x7 statement. Emergency page returned PHP source, not content."
+  },
+  {
+   "id": "sion",
+   "name": "Lokmanya Tilak (Sion)",
+   "area": "Sion",
+   "owner": "Municipal",
+   "lat": 19.0363806,
+   "lon": 72.8598664,
+   "mcgm_beds": 1422,
+   "services": {
+    "er": {
+     "evidence": "partial",
+     "symbol": "◐",
+     "text": "unverified (directory only)"
+    },
+    "trauma": {
+     "evidence": "partial",
+     "symbol": "◐",
+     "text": "unverified (directory only)"
+    },
+    "cath": {
+     "evidence": "not_found",
+     "symbol": "○",
+     "text": "unknown"
+    },
+    "neuro": {
+     "evidence": "partial",
+     "symbol": "◐",
+     "text": "unverified (directory only)"
+    }
+   },
+   "evidence_level": "directory only",
+   "source_urls": [
+    "https://myupchar.com/en/hospitals/mumbai/lokmanya-tilak-municipal-general-hospital-sion-mumbai-9260"
+   ],
+   "notes": "No official page found in two searches. Directory hours conflict."
+  },
+  {
+   "id": "cooper",
+   "name": "Dr R N Cooper",
+   "area": "Juhu",
+   "owner": "Municipal",
+   "lat": 19.1076442,
+   "lon": 72.836803,
+   "mcgm_beds": 700,
+   "services": {
+    "er": {
+     "evidence": "stated",
+     "symbol": "●",
+     "text": "yes (official college page: emergency and casualty 24x7)"
+    },
+    "trauma": {
+     "evidence": "stated",
+     "symbol": "●",
+     "text": "yes (official page: casualty and trauma services round the clock)"
+    },
+    "cath": {
+     "evidence": "not_found",
+     "symbol": "○",
+     "text": "unknown"
+    },
+    "neuro": {
+     "evidence": "partial",
+     "symbol": "◐",
+     "text": "unverified (Wikipedia and a contact directory only)"
+    }
+   },
+   "evidence_level": "official college page for emergency; Wikipedia for neurosurgery",
+   "source_urls": [
+    "https://hbtmc.edu.in/?p=695"
+   ],
+   "notes": "That page lists 22 departments with no cardiology or neurosurgery. It says 520 beds in text and shows a counter of 0. An earlier search snippet about a 1982 ICU and ICCU was not on the page I read."
+  },
+  {
+   "id": "hbt",
+   "name": "HBT Trauma Care",
+   "area": "Jogeshwari",
+   "owner": "Municipal",
+   "lat": 19.14,
+   "lon": 72.85,
+   "mcgm_beds": 180,
+   "services": {
+    "er": {
+     "evidence": "not_found",
+     "symbol": "○",
+     "text": "unknown"
+    },
+    "trauma": {
+     "evidence": "partial",
+     "symbol": "◐",
+     "text": "named a trauma hospital; CT scan out of service since 25 Apr 2026"
+    },
+    "cath": {
+     "evidence": "not_found",
+     "symbol": "○",
+     "text": "unknown"
+    },
+    "neuro": {
+     "evidence": "not_found",
+     "symbol": "○",
+     "text": "unknown"
+    }
+   },
+   "evidence_level": "two news reports (Free Press Journal)",
+   "source_urls": [
+    "https://www.freepressjournal.in/mumbai/maharashtra-govt-says-jogeshwari-trauma-hospital-has-6-doctors-against-17-sanctioned-posts-ct-scan-still-defunct",
+    "https://www.freepressjournal.in/mumbai/mumbai-contractor-blacklisted-after-abrupt-icu-shutdown-only-10-beds-functional-at-jogeshwaris-balasaheb-thackeray-trauma-hospital"
+   ],
+   "notes": "2 Jul 2026: state told the Council Medicine has 6 doctors against 17 posts, CT scan under repair, patients referred to Cooper by ambulance. Govt says 266 beds, MLCs said 200, MCGM file says 180."
+  },
+  {
+   "id": "bhagwati",
+   "name": "Bhagwati Hospital",
+   "area": "Borivali",
+   "owner": "Municipal",
+   "lat": 19.2401299,
+   "lon": 72.8544811,
+   "mcgm_beds": 500,
+   "services": {
+    "er": {
+     "evidence": "not_found",
+     "symbol": "○",
+     "text": "unknown"
+    },
+    "trauma": {
+     "evidence": "not_found",
+     "symbol": "○",
+     "text": "unknown"
+    },
+    "cath": {
+     "evidence": "not_found",
+     "symbol": "○",
+     "text": "unknown"
+    },
+    "neuro": {
+     "evidence": "not_found",
+     "symbol": "○",
+     "text": "unknown"
+    }
+   },
+   "evidence_level": "none readable",
+   "source_urls": [
+    "https://www.mcgm.gov.in/irj/go/km/docs/documents/MCGM%20Department%20List/Bhagwati%20Hospital/RTI%20Manuals/BhagwatiHospital_RTI_E_02.pdf"
+   ],
+   "notes": "The BMC RTI manual PDF could not be read as text. A search summary said 110 beds in 2016; not confirmed. MCGM file says 500."
+  },
+  {
+   "id": "rajawadi",
+   "name": "Rajawadi",
+   "area": "Ghatkopar",
+   "owner": "Municipal",
+   "lat": 19.0787729,
+   "lon": 72.9013654,
+   "mcgm_beds": 596,
+   "services": {
+    "er": {
+     "evidence": "partial",
+     "symbol": "◐",
+     "text": "yes (directory: 24x7 emergency)"
+    },
+    "trauma": {
+     "evidence": "partial",
+     "symbol": "◐",
+     "text": "unverified (wiki style page)"
+    },
+    "cath": {
+     "evidence": "not_found",
+     "symbol": "○",
+     "text": "unknown (no cath lab found)"
+    },
+    "neuro": {
+     "evidence": "not_found",
+     "symbol": "○",
+     "text": "unknown"
+    }
+   },
+   "evidence_level": "directory and wiki style page",
+   "source_urls": [
+    "https://myupchar.com/en/hospitals/mumbai/rajawadi-hospital-mumbai-9353",
+    "https://wiki.riteme.site/wiki/Rajawadi_Hospital"
+   ],
+   "notes": "Directory lists cardiology; a second listing does not. No neurosurgery found."
+  },
+  {
+   "id": "fortis",
+   "name": "Fortis Mulund",
+   "area": "Mulund",
+   "owner": "Private",
+   "lat": 19.1627885,
+   "lon": 72.9419796,
+   "mcgm_beds": 440,
+   "services": {
+    "er": {
+     "evidence": "stated",
+     "symbol": "●",
+     "text": "yes (page read in browser: 24/7 emergency, largest ED in central Mumbai, NABH)"
+    },
+    "trauma": {
+     "evidence": "partial",
+     "symbol": "◐",
+     "text": "unverified (Level 1 claim from search summary only)"
+    },
+    "cath": {
+     "evidence": "partial",
+     "symbol": "◐",
+     "text": "partial (angioplasty mentioned on page, cath lab not stated)"
+    },
+    "neuro": {
+     "evidence": "partial",
+     "symbol": "◐",
+     "text": "unverified (search summary only)"
+    }
+   },
+   "evidence_level": "one hospital page read in browser; rest from search summaries",
+   "source_urls": [
+    "https://www.fortishealthcare.com/lp/fortis-hospital-mulund-mumbai",
+    "https://www.fortishealthcare.com/specialities/hospital/neurosurgery-30/fortis-hospital-mulund-mumbai",
+    "https://www.fortishealthcare.com/specialities/hospital/location/intensive-care-and-critical-care-34/fortis-hospital-mulund-mumbai/mumbai"
+   ],
+   "notes": "Fortis blocked the fetch helper (403) but loaded in a browser. That page does not state ICU beds, trauma level or neurosurgery. Bed counts differ: 400 on site per search summary vs 440 in MCGM file."
+  },
+  {
+   "id": "lilavati",
+   "name": "Lilavati",
+   "area": "Bandra",
+   "owner": "Private",
+   "lat": 19.0509357,
+   "lon": 72.8291665,
+   "mcgm_beds": 320,
+   "services": {
+    "er": {
+     "evidence": "stated",
+     "symbol": "●",
+     "text": "yes (page read in browser: 24 hours, 7 days)"
+    },
+    "trauma": {
+     "evidence": "stated",
+     "symbol": "●",
+     "text": "yes (page read: designated specialised cardiac and trauma centre, head and spinal trauma)"
+    },
+    "cath": {
+     "evidence": "partial",
+     "symbol": "◐",
+     "text": "partial (MI and cardiac response teams on page; cath lab statement is in a brochure not read)"
+    },
+    "neuro": {
+     "evidence": "partial",
+     "symbol": "◐",
+     "text": "partial (neurosurgery listed as speciality; trauma team claims on page)"
+    }
+   },
+   "evidence_level": "emergency page read in browser; brochures not read",
+   "source_urls": [
+    "https://www.lilavatihospital.com/services/accident--emergency-department",
+    "https://www.lilavatihospital.com/uploads/source/media/Stroke_Brochure_5k4x.pdf",
+    "https://www.lilavatihospital.com/uploads/source/media/Advance_Cardiac_Sciences_Brochure.pdf"
+   ],
+   "notes": "The /services/emergency-trauma URL is a 404; the working page is /services/accident--emergency-department. Cardiac brochure PDF exceeded the fetch size limit."
+  },
+  {
+   "id": "hinduja",
+   "name": "Hinduja",
+   "area": "Mahim",
+   "owner": "Private",
+   "lat": 19.0332237,
+   "lon": 72.8390892,
+   "mcgm_beds": 337,
+   "services": {
+    "er": {
+     "evidence": "stated",
+     "symbol": "●",
+     "text": "yes (page read: round the clock)"
+    },
+    "trauma": {
+     "evidence": "stated",
+     "symbol": "●",
+     "text": "yes (page read: Level 3 trauma centre)"
+    },
+    "cath": {
+     "evidence": "not_found",
+     "symbol": "○",
+     "text": "unknown (not mentioned)"
+    },
+    "neuro": {
+     "evidence": "partial",
+     "symbol": "◐",
+     "text": "partial (neurosciences on call; no neurosurgery department described)"
+    }
+   },
+   "evidence_level": "two hospital pages read; campus assumed Mahim from site header",
+   "source_urls": [
+    "https://hindujahospital.com/speciality/emergency",
+    "https://www.hindujahospital.com/speciality/critical-care/"
+   ],
+   "notes": "Pages do not name a campus; Mahim assumed from the site header selector. Khar is a separate campus with its own emergency number."
+  }
+ ]
+}

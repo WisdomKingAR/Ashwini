@@ -1,0 +1,1 @@
+export { HospitalScreen } from './HospitalScreen';

@@ -10,6 +10,7 @@ class LedgerView(APIView):
 
 
 class LedgerResetView(APIView):
+    # Unauthenticated on purpose: a demo helper so a presenter can restart the story. Never expose in production.
     def post(self, request):
         service.reset()
         return Response({'status': 'reset'})

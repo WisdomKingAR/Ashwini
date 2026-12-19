@@ -1,0 +1,183 @@
+// Types copied from docs/api-contract.md (v1). Change only through the contract.
+export type Condition = 'heart_attack' | 'stroke' | 'injury' | 'other';
+export type Period = 'peak' | 'day' | 'night';
+export type Evidence = 'stated' | 'partial' | 'not_found';
+export type ServiceKey = 'er' | 'trauma' | 'cath' | 'neuro';
+export type AgeBand = '0-17' | '18-34' | '35-49' | '50-64' | '65+';
+
+export interface Health {
+  status: 'ok';
+  version: string;
+  simulated_data: boolean;
+}
+
+export interface ServiceEntry {
+  evidence: Evidence;
+  symbol: string;
+  text: string;
+}
+
+export interface Hospital {
+  id: string;
+  name: string;
+  area: string;
+  owner: string;
+  lat: number;
+  lon: number;
+  mcgm_beds: number;
+  services: Record<ServiceKey, ServiceEntry>;
+  evidence_level: string;
+  source_urls: string[];
+  notes: string;
+}
+
+export interface HospitalsResponse {
+  simulated: boolean;
+  hospitals: Hospital[];
+}
+
+export interface Origin {
+  id: string;
+  lat: number;
+  lon: number;
+  label: string | null;
+}
+
+export interface OriginPreset {
+  id: string;
+  label: string;
+  origin_id: string;
+  note: string;
+}
+
+export interface OriginsResponse {
+  origins: Origin[];
+  presets: OriginPreset[];
+}
+
+export interface MatchRequest {
+  condition: Condition;
+  origin_id: string;
+  period: Period;
+}
+
+export interface ClockGate {
+  fires: boolean;
+  reason: string;
+  slow_min_to_nearest_capable: number | null;
+  stabilise_at: {
+    hospital_id: string;
+    name: string;
+    time_typical_min: number;
+    emergency_evidence: Evidence;
+    time_saved_min?: number | null;
+  } | null;
+  transfer_to: { hospital_id: string; name: string } | null;
+  advice: string;
+}
+
+export interface MatchResult {
+  rank: number;
+  hospital_id: string;
+  name: string;
+  area: string;
+  owner: string;
+  eligible: boolean;
+  gate_reason: string;
+  evidence: Evidence;
+  symbol: string;
+  belief: number;
+  time_typical_min: number;
+  time_slow_min: number;
+  within_budget: boolean;
+  expected_min: number;
+  learned: boolean;
+}
+
+export interface Excluded {
+  hospital_id: string;
+  name: string;
+  reason: string;
+}
+
+export interface MatchResponse {
+  simulated: boolean;
+  request: MatchRequest;
+  budget_min: number;
+  clock_gate: ClockGate;
+  results: MatchResult[];
+  excluded: Excluded[];
+}
+
+export interface PrealertRequest {
+  hospital_id: string;
+  condition: Condition;
+  age_band: AgeBand;
+  eta_min: number;
+  origin_id: string;
+}
+
+export type PrealertStatus = 'pending' | 'accepted' | 'declined';
+
+export interface Prealert {
+  id: string;
+  status: PrealertStatus;
+  hospital_id: string;
+  condition: Condition;
+  age_band: AgeBand;
+  eta_min: number;
+  created_at: string;
+  simulated: boolean;
+  reply?: { decision: 'accept' | 'decline'; at: string } | null;
+}
+
+export type Decision = 'accept' | 'decline';
+
+export interface LedgerChange {
+  hospital_id: string;
+  service: ServiceKey;
+  belief_before: number;
+  belief_after: number;
+  n: number;
+  accepts: number;
+  declines: number;
+}
+
+export interface ReplyResponse {
+  prealert: Prealert;
+  ledger: LedgerChange;
+}
+
+export interface LedgerEntry {
+  hospital_id: string;
+  name: string;
+  service: ServiceKey;
+  prior: number;
+  belief: number;
+  accepts: number;
+  declines: number;
+  n: number;
+}
+
+export interface LedgerResponse {
+  simulated: boolean;
+  params: { n0: number; decay: number };
+  entries: LedgerEntry[];
+}
+
+export interface SimulationSummary {
+  simulated: boolean;
+  label: string;
+  policies: { key: string; label: string; mean_min: number; p90_min: number }[];
+  learning_curve: { reporting: number; mean_min: number }[];
+  edge: { window: string; condition: string; capable_over_45min_pct: number }[];
+  assumptions: string[];
+}
+
+export interface ApiErrorBody {
+  error: {
+    code: 'bad_request' | 'not_found' | 'conflict' | 'server' | 'timeout' | 'network' | 'config';
+    message: string;
+    fields?: Record<string, string>;
+  };
+}

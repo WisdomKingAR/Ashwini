@@ -31,8 +31,6 @@ Diagrams (open in a browser): `docs/diagrams/architecture.html`, `docs/diagrams/
 
 ## Run the backend locally (Windows)
 
-`requirements.txt` is created by another agent and may appear shortly. If it is missing, wait for it before the install step.
-
 ```
 cd backend
 py -3.13 -m venv .venv
@@ -57,11 +55,22 @@ Set `EXPO_PUBLIC_API_URL` to your laptop's LAN address with the port, for exampl
 npx expo start
 ```
 
-Scan the QR code with Expo Go on a phone on the same network. To run without a server, set `EXPO_PUBLIC_USE_MOCK=1` before starting.
+Scan the QR code with Expo Go on a phone on the same network. To run without a server, set `EXPO_PUBLIC_USE_MOCK=1` before starting. The app implements a simplified version of the simulated policy; the minutes quoted for the policy come from the simulation, not from the app.
 
 ## Deployment plan
 
 Nothing is deployed yet. The plan is Render for the backend, and an Expo Go link plus an Android APK built through EAS for the app. Both need the owner's own Render and Expo accounts.
+
+## Publishing
+
+These steps need the owner's Expo account, and `expo-updates` must be installed first (`npx expo install expo-updates`). Run them in `mobile`.
+
+1. Replace `REPLACE-WITH-RENDER-URL` in `eas.json` with the real Render address.
+2. `npx eas-cli login`
+3. `npx eas-cli init` (adds the project id to `app.json`)
+4. `npx eas-cli update:configure` (adds the updates address)
+5. `npx eas-cli update --channel preview` to publish an over-the-air update
+6. `npx eas-cli build --platform android --profile preview` to build an installable APK
 
 ## Limits
 

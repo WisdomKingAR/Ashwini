@@ -24,3 +24,9 @@ mobile/web-build/
 .DS_Store
 Thumbs.db
 .vscode/
+
+# third-party agent skills (installed locally)
+.agents/
+.claude/
+skills-lock.json
+.taste-skill/

@@ -1,0 +1,286 @@
+// Offline adapter used when EXPO_PUBLIC_USE_MOCK=1. Mirrors the contract using bundled data.
+// Travel times come from the bundled OSRM matrix; everything else follows the contract rules.
+import registryJson from './bundled/registry.json';
+import simulationJson from './bundled/simulation.json';
+import originsJson from './bundled/origins.json';
+import type {
+  Condition,
+  Decision,
+  Evidence,
+  Excluded,
+  Hospital,
+  LedgerEntry,
+  LedgerResponse,
+  MatchRequest,
+  MatchResponse,
+  MatchResult,
+  Period,
+  Prealert,
+  PrealertRequest,
+  ReplyResponse,
+  ServiceKey,
+  SimulationSummary,
+} from './types';
+import { ApiError } from './errors';
+
+const registry = registryJson as unknown as { hospitals: Hospital[] };
+const origins = originsJson as unknown as {
+  origins: { id: string; lat: number; lon: number; label: string | null }[];
+  presets: { id: string; label: string; origin_id: string; note: string }[];
+  times_min: number[][];
+  hospital_ids: string[];
+};
+
+const SERVICE_FOR: Record<Condition, ServiceKey> = {
+  heart_attack: 'cath',
+  stroke: 'neuro',
+  injury: 'trauma',
+  other: 'er',
+};
+const BUDGET: Record<Condition, number> = { heart_attack: 45, stroke: 45, injury: 30, other: 30 };
+const MULT: Record<Period, number> = { peak: 2.2, day: 1.5, night: 1.0 };
+const PRIOR_ER: Record<Evidence, number> = { stated: 0.95, partial: 0.8, not_found: 0.6 };
+const PRIOR_SP: Record<Evidence, number> = { stated: 0.9, partial: 0.5, not_found: 0.15 };
+const N0 = 4;
+const DECAY = 0.998;
+const PENALTY = 16;
+const PRIVATE_PRIORITY = new Set(['fortis', 'lilavati', 'hinduja']);
+
+const wait = (ms = 250) => new Promise<void>((r) => setTimeout(r, ms));
+const round1 = (n: number) => Math.round(n * 10) / 10;
+const round2 = (n: number) => Math.round(n * 100) / 100;
+
+interface Tally {
+  s: number;
+  n: number;
+  accepts: number;
+  declines: number;
+}
+let tallies: Record<string, Tally> = {};
+let prealerts: Prealert[] = [];
+let counter = 0;
+
+const key = (hid: string, svc: ServiceKey) => `${hid}:${svc}`;
+const prior = (h: Hospital, svc: ServiceKey) =>
+  (svc === 'er' ? PRIOR_ER : PRIOR_SP)[h.services[svc].evidence];
+// Availability prior, simulated. Private fortis, lilavati, hinduja 0.80; big municipal 0.45; other municipal 0.65.
+function availPrior(h: Hospital): number {
+  if (PRIVATE_PRIORITY.has(h.id)) return 0.8;
+  return h.mcgm_beds >= 1000 ? 0.45 : 0.65;
+}
+function belief(h: Hospital, svc: ServiceKey): number {
+  const t = tallies[key(h.id, svc)];
+  if (!t) return prior(h, svc);
+  return (N0 * prior(h, svc) + t.s) / (N0 + t.n);
+}
+
+async function health() {
+  await wait(100);
+  return { status: 'ok' as const, version: '1', simulated_data: true };
+}
+async function getHospitals() {
+  await wait();
+  return { simulated: false, hospitals: registry.hospitals };
+}
+async function getOrigins() {
+  await wait();
+  return { origins: origins.origins, presets: origins.presets };
+}
+
+async function match(req: MatchRequest): Promise<MatchResponse> {
+  await wait(500);
+  const oi = origins.origins.findIndex((o) => o.id === req.origin_id);
+  if (oi < 0) throw new ApiError('bad_request', 'Unknown origin', 400, { origin_id: 'unknown origin' });
+  const svc = SERVICE_FOR[req.condition];
+  const budget = BUDGET[req.condition];
+  const rows = registry.hospitals.map((h, i) => {
+    const typical = round1(origins.times_min[oi][i] * MULT[req.period]);
+    return { h, typical, slow: round1(typical * 1.35), b: belief(h, svc), p0: prior(h, svc) };
+  });
+  // Gate uses the static registry prior only. Learned belief never excludes a hospital.
+  const eligible = rows.filter((r) => r.p0 >= 0.5);
+  const excluded: Excluded[] = rows
+    .filter((r) => r.p0 < 0.5)
+    .map((r) => ({
+      hospital_id: r.h.id,
+      name: r.h.name,
+      reason: `No registry claim for this service (prior ${r.p0.toFixed(2)})`,
+    }));
+  const results: MatchResult[] = eligible
+    .map((r) => ({ ...r, expected: round1(r.typical + (1 - r.b * availPrior(r.h)) * PENALTY) }))
+    .sort((a, b) => a.expected - b.expected)
+    .map((r, idx) => ({
+      rank: idx + 1,
+      hospital_id: r.h.id,
+      name: r.h.name,
+      area: r.h.area,
+      owner: r.h.owner,
+      eligible: true,
+      gate_reason: 'Registry claims this service',
+      evidence: r.h.services[svc].evidence,
+      symbol: r.h.services[svc].symbol,
+      belief: round2(r.b),
+      time_typical_min: r.typical,
+      time_slow_min: r.slow,
+      within_budget: r.slow <= budget,
+      expected_min: r.expected,
+      learned: !!tallies[key(r.h.id, svc)],
+    }));
+
+  const nearestCapable = [...eligible].sort((a, b) => a.slow - b.slow)[0] ?? null;
+  const slowMin = nearestCapable ? nearestCapable.slow : null;
+  const fires = req.condition !== 'other' && (nearestCapable === null || nearestCapable.slow > budget);
+  // Nearest emergency department (static ER prior >= 0.5) that is not itself eligible.
+  const eligibleIds = new Set(eligible.map((r) => r.h.id));
+  const er = fires
+    ? [...rows]
+        .filter((r) => prior(r.h, 'er') >= 0.5 && !eligibleIds.has(r.h.id))
+        .sort((a, b) => a.typical - b.typical)[0] ?? null
+    : null;
+
+  let reason: string;
+  let advice: string;
+  if (!fires) {
+    reason = 'A capable hospital is within the illustrative budget';
+    advice = 'Send the pre-alert to the top hospital. Dispatcher decides.';
+  } else if (!nearestCapable) {
+    reason = 'No listed hospital has a registry claim for this service';
+    advice = 'Call the dispatcher. Budget is illustrative, not clinician reviewed.';
+  } else {
+    reason = `Nearest capable hospital is about ${Math.round(nearestCapable.slow)} min away in the slow case, over the ${budget} min budget`;
+    advice = er
+      ? 'Stabilise first at the nearest emergency department, send a pre-alert for transfer. Dispatcher decides. Budget is illustrative, not clinician reviewed.'
+      : 'Go direct. The nearest emergency department can treat this case. Dispatcher decides. Budget is illustrative, not clinician reviewed.';
+  }
+  return {
+    simulated: true,
+    request: req,
+    budget_min: budget,
+    clock_gate: {
+      fires,
+      reason,
+      slow_min_to_nearest_capable: slowMin,
+      stabilise_at: er
+        ? {
+            hospital_id: er.h.id,
+            name: er.h.name,
+            time_typical_min: er.typical,
+            emergency_evidence: er.h.services.er.evidence,
+          }
+        : null,
+      transfer_to: nearestCapable ? { hospital_id: nearestCapable.h.id, name: nearestCapable.h.name } : null,
+      advice,
+    },
+    results,
+    excluded,
+  };
+}
+
+async function createPrealert(body: PrealertRequest): Promise<Prealert> {
+  await wait();
+  counter += 1;
+  const p: Prealert = {
+    id: `pa_${String(counter).padStart(6, '0')}`,
+    status: 'pending',
+    hospital_id: body.hospital_id,
+    condition: body.condition,
+    age_band: body.age_band,
+    eta_min: body.eta_min,
+    created_at: new Date().toISOString(),
+    simulated: true,
+    reply: null,
+  };
+  prealerts = [p, ...prealerts];
+  return p;
+}
+
+async function listPrealerts(hospital: string, status?: string) {
+  await wait(150);
+  return {
+    prealerts: prealerts.filter((p) => p.hospital_id === hospital && (!status || p.status === status)),
+  };
+}
+
+async function replyPrealert(id: string, decision: Decision): Promise<ReplyResponse> {
+  await wait();
+  const p = prealerts.find((x) => x.id === id);
+  if (!p) throw new ApiError('not_found', 'Pre-alert not found', 404);
+  if (p.status !== 'pending') throw new ApiError('conflict', 'This pre-alert has already been answered', 409);
+  const h = registry.hospitals.find((x) => x.id === p.hospital_id)!;
+  const svc = SERVICE_FOR[p.condition];
+  const before = belief(h, svc);
+  for (const t of Object.values(tallies)) {
+    t.s *= DECAY;
+    t.n *= DECAY;
+  }
+  const k = key(h.id, svc);
+  const t = tallies[k] ?? { s: 0, n: 0, accepts: 0, declines: 0 };
+  t.n += 1;
+  if (decision === 'accept') {
+    t.s += 1;
+    t.accepts += 1;
+  } else t.declines += 1;
+  tallies[k] = t;
+  const updated: Prealert = {
+    ...p,
+    status: decision === 'accept' ? 'accepted' : 'declined',
+    reply: { decision, at: new Date().toISOString() },
+  };
+  prealerts = prealerts.map((x) => (x.id === id ? updated : x));
+  return {
+    prealert: updated,
+    ledger: {
+      hospital_id: h.id,
+      service: svc,
+      belief_before: round2(before),
+      belief_after: round2(belief(h, svc)),
+      n: t.accepts + t.declines,
+      accepts: t.accepts,
+      declines: t.declines,
+    },
+  };
+}
+
+async function getLedger(): Promise<LedgerResponse> {
+  await wait(150);
+  const entries: LedgerEntry[] = Object.entries(tallies).map(([k, t]) => {
+    const [hid, svc] = k.split(':') as [string, ServiceKey];
+    const h = registry.hospitals.find((x) => x.id === hid)!;
+    return {
+      hospital_id: hid,
+      name: h.name,
+      service: svc,
+      prior: prior(h, svc),
+      belief: round2(belief(h, svc)),
+      accepts: t.accepts,
+      declines: t.declines,
+      n: t.accepts + t.declines,
+    };
+  });
+  return { simulated: true, params: { n0: N0, decay: DECAY }, entries };
+}
+
+async function resetLedger() {
+  await wait(150);
+  tallies = {};
+  prealerts = [];
+  return { status: 'reset' };
+}
+
+async function getSimulationSummary(): Promise<SimulationSummary> {
+  await wait();
+  return simulationJson as unknown as SimulationSummary;
+}
+
+export const mockApi = {
+  health,
+  getHospitals,
+  getOrigins,
+  match,
+  createPrealert,
+  listPrealerts,
+  replyPrealert,
+  getLedger,
+  resetLedger,
+  getSimulationSummary,
+};

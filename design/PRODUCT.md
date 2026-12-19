@@ -6,7 +6,7 @@ A phone app that helps an ambulance crew or dispatcher in Mumbai choose which ho
 Built for the Singularity 2.0 hackathon, problem statement PS-01 (Golden Hour Ambulance Routing and Hospital Pre-Alert, Mumbai). Team Appsolutely, DJSCE.
 
 ## Who uses it
-- Crew in the vehicle: one hand, bright or dark cabin, stressed, seconds matter.
+- Crew in the vehicle: one hand, bright cabin, stressed, seconds matter.
 - Dispatcher: sees the ranked list and the reasons.
 - Hospital desk: gets a minimal pre-alert and answers accept or decline.
 - Judges and mentors, on a phone, in a short demo.
@@ -25,4 +25,4 @@ Built for the Singularity 2.0 hackathon, problem statement PS-01 (Golden Hour Am
 Plain, calm, exact. Short sentences. No slogans, no alarmism, no hype words.
 
 ## Anti-references
-Neon "tech" dark UIs, glassmorphism, purple gradients, neumorphism, testimonial carousels, emoji icons, red used for decoration.
+Neon "tech" dark UIs, dark mode, glassmorphism, purple gradients, testimonial carousels, emoji icons, red used for decoration. The soft tactile style is allowed only in its restrained form: white screens, hairline borders, and shadow never the only edge (low contrast neumorphism is still out).
