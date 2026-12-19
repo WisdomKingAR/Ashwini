@@ -59,7 +59,7 @@ def _assumptions(b):
         'A service with only partial evidence in the registry really exists 50% of the time',
         'Hospital replies to pre-alerts are truthful',
         'A reply arrives in %g minutes, %d%% of the time' % (b['R'], round(b['q_reply'] * 100)),
-        'Road times are OSRM free flow times multiplied by %g at peak, %g by day and %g at night' % (b['peak'], b['day'], b['night']),
+        'Road times are OSRM free flow times with assumed traffic factors: higher on the five named corridors, %g elsewhere at peak, %g by day and %g at night' % (b['peak'], b['day'], b['night']),
         'A live feed that reports hospital state is wrong %d%% of the time' % round(b['stale'] * 100),
         'Arriving at a hospital that cannot take the case costs %g minutes' % b['W'],
         'After a failed first choice, %g extra minutes are planned for' % b['ALT'],

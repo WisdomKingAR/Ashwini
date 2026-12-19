@@ -116,7 +116,7 @@ def road_adjusted(free_flow_minutes, period, key, flood=False):
         else:
             penalty = traffic.FLOOD_PENALTY
             info['flood'] = {'state': 'flooded_no_detour', 'zones': wet_names}
-    typical = free_flow_minutes * (seconds / routes[0]['s']) * traffic.mean_factor(chosen['c'], period) * penalty
+    typical = free_flow_minutes * (seconds / routes[0]['s'] if routes[0]['s'] else 1.0) * traffic.mean_factor(chosen['c'], period) * penalty
     total = sum(chosen['c'].values()) or 1.0
     if period != 'night':
         info['slow_roads'] = [traffic.CORRIDORS[k][0] for k, v in chosen['c'].items() if k and v / total >= 0.25]

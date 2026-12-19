@@ -60,7 +60,7 @@ try:
 
     def click_label(prefix, tag="button"):
         return js("""(()=>{const els=[...document.querySelectorAll('[aria-label],button,[role=radio],[role=tab]')];
-          const e=els.find(x=>((x.getAttribute('aria-label')||x.innerText||'').trim()).startsWith(%s));
+          const e=els.find(x=>((x.getAttribute('aria-label')||x.innerText||'').trim()).startsWith(%s) && x.checkVisibility({checkOpacity:true,checkVisibilityCSS:true}) && x.getBoundingClientRect().width>0 && !x.closest('[aria-hidden=true]'));
           if(!e) return false; e.scrollIntoView({block:'center'}); e.click(); return true;})()""" % json.dumps(prefix))
 
     call("Page.enable")
@@ -83,6 +83,8 @@ try:
     go("/crew", 6)
     print("dahisar", click_label("Dahisar"))
     time.sleep(1)
+    print("peak", click_label("Peak hours"))
+    time.sleep(1)
     print("find", click_label("Find hospitals"))
     time.sleep(3)
     js("(()=>{const e=[...document.querySelectorAll('[role=alert]')][0]; if(e) e.scrollIntoView({block:'start'}); window.scrollBy(0,-12);})()")
@@ -93,6 +95,8 @@ try:
     time.sleep(2)
     print("tab", js("(()=>{const t=[...document.querySelectorAll('[role=tab]')].find(e=>e.getAttribute('href')==='/hospital'); if(!t) return false; t.click(); return true;})()"))
     time.sleep(3)
+    print("change", click_label("Change hospital"))
+    time.sleep(1)
     print("kokilaben", click_label("Kokilaben"))
     time.sleep(3)
     print("decline", click_label("Decline"))

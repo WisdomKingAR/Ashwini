@@ -42,8 +42,8 @@ class SimulationSummaryTests(SimpleTestCase):
     def test_slide_headline_levels(self):
         # Levels quoted on the slides. The API values come from the csv (checked above); this pins them to the slide figures.
         # 21 hospital run (data/sim/results.csv, results_learning_curve.csv). 0.06 covers rounding to one decimal.
-        slide = {'b0': 43.12, 'b1': 31.75, 'b1_prealert': 19.69, 'ashwini_0': 19.76, 'ashwini_learning_0': 16.95,
-                 'ashwini_10': 16.97, 'oracle': 12.29}
+        slide = {'b0': 43.05, 'b1': 31.6, 'b1_prealert': 19.8, 'ashwini_0': 19.85, 'ashwini_learning_0': 17.09,
+                 'ashwini_10': 17.11, 'oracle': 12.4}
         for key, value in slide.items():
             self.assertAlmostEqual(self.pol[key]['mean_min'], value, delta=0.06, msg=key)
 
@@ -51,7 +51,7 @@ class SimulationSummaryTests(SimpleTestCase):
         curve = self.body['learning_curve']
         self.assertEqual(len(curve), len(rows('results_learning_curve.csv')))
         self.assertEqual([c['reporting'] for c in curve], list(range(22)))   # 0 to 21 reporting hospitals
-        self.assertEqual(curve[-1]['mean_min'], 15.25)
+        self.assertEqual(curve[-1]['mean_min'], 15.41)
         self.assertEqual(curve[0], {'reporting': 0, 'mean_min': float(rows('results_learning_curve.csv')[0]['mean_min'])})
         edge = self.body['edge']
         self.assertEqual(len(edge), len(rows('results_edge.csv')))

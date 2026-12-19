@@ -21,23 +21,23 @@
  },
  "paired_ashwini_minus_b1": {
   "0": {
-   "mean": -11.990379583333334,
-   "share_ashwini_slower_gt0_5min": 0.1905,
-   "share_ashwini_faster_gt0_5min": 0.48795,
-   "p90_diff": 4.7544
+   "mean": -11.75363564090161,
+   "share_ashwini_slower_gt0_5min": 0.19075,
+   "share_ashwini_faster_gt0_5min": 0.48765,
+   "p90_diff": 4.902000000000002
   },
   "10": {
-   "mean": -14.777310795833333,
-   "share_ashwini_slower_gt0_5min": 0.162075,
-   "share_ashwini_faster_gt0_5min": 0.518275,
+   "mean": -14.494922918795211,
+   "share_ashwini_slower_gt0_5min": 0.16215,
+   "share_ashwini_faster_gt0_5min": 0.518,
    "p90_diff": 4.0
   },
   "21": {
-   "mean": -16.49603315,
-   "share_ashwini_slower_gt0_5min": 0.086,
-   "share_ashwini_faster_gt0_5min": 0.539175,
+   "mean": -16.192949329361102,
+   "share_ashwini_slower_gt0_5min": 0.086225,
+   "share_ashwini_faster_gt0_5min": 0.5389,
    "p90_diff": 0.0
   }
  },
- "runtime_s": 45
+ "runtime_s": 70
 }

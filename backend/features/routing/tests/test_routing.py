@@ -12,10 +12,20 @@ class RoutingTests(SimpleTestCase):
 
     def test_minutes_periods(self):
         free = service.free_flow_min('o177', 'lilavati')
-        for period, mult in (('peak', 2.2), ('day', 1.5), ('night', 1.0)):
+        # named corridors may add to the city wide multiplier, never take it below; night is free flow
+        for period, low, high in (('peak', 2.2, 2.7), ('day', 1.5, 1.72), ('night', 1.0, 1.0)):
             typical, slow = service.minutes('o177', 'lilavati', period)
-            self.assertAlmostEqual(typical, free * mult)
+            self.assertGreaterEqual(typical, free * low - 1e-6)
+            self.assertLessEqual(typical, free * high + 1e-6)
             self.assertAlmostEqual(slow, typical * 1.35)
+
+    def test_every_pair_has_a_time_with_and_without_flood(self):
+        # includes a pickup point that sits on the hospital itself (stored route of zero seconds)
+        profile = service._profile()
+        for key in profile:
+            for flood in (False, True):
+                typical, _info = service.road_adjusted(10.0, 'peak', key, flood)
+                self.assertGreater(typical, 0, key)
 
     def test_endpoint_has_four_presets_with_shimpoli_and_dahisar(self):
         body = self.client.get('/api/origins').json()

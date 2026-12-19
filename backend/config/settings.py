@@ -65,6 +65,8 @@ DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.sqlite3',
         'NAME': os.environ.get('SQLITE_PATH', BASE_DIR / 'db.sqlite3'),
+        # take the write lock at BEGIN, so a reply and a cancel arriving together queue instead of failing
+        'OPTIONS': {'transaction_mode': 'IMMEDIATE'},
     }
 }
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
