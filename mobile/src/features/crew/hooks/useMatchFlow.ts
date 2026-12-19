@@ -39,8 +39,8 @@ function withdraw(id: string, tries = CANCEL_TRIES) {
 }
 
 /** `stabilise` marks the first step emergency room, which does not compete with the destination hospital. */
-type Tracked = { id: string; sentAt: number; state: ReplyState; etaMin: number; stabilise: boolean };
-type Sendable = Pick<MatchResult, 'hospital_id' | 'time_typical_min'>;
+type Tracked = { id: string; sentAt: number; state: ReplyState; etaMin: number; stabilise: boolean; rank: number };
+type Sendable = Pick<MatchResult, 'hospital_id' | 'time_typical_min'> & { rank?: number };
 
 export function useMatchFlow() {
   const [result, setResult] = useState<MatchResponse | null>(null);
@@ -60,6 +60,8 @@ export function useMatchFlow() {
   /** Changes only when the condition does, which is when earlier alerts are no longer about this case. */
   const caseNo = useRef(0);
   const caseCondition = useRef<Condition | null>(null);
+  /** When a destination last accepted. A send that was still on its way then is withdrawn. */
+  const destinationAt = useRef(0);
 
   const run = useCallback(
     async (condition: Condition, originId: string, period: Period, opts?: { rerank?: boolean; fromHospitalId?: string | null; flood?: FloodSetting }) => {
@@ -110,9 +112,10 @@ export function useMatchFlow() {
       condition: Condition,
       originId: string | undefined,
       ageBand: AgeBand,
-      opts?: { reason?: PrealertReason; stabilise?: boolean },
+      opts?: { reason?: PrealertReason; stabilise?: boolean; many?: boolean },
     ) => {
       const sentFor = caseNo.current;
+      const startedAt = Date.now();
       // Sending again replaces the unanswered alert, so the hospital never holds two.
       const old = repliesRef.current[r.hospital_id];
       if (old && isOpen(old.state)) withdraw(old.id);
@@ -129,11 +132,23 @@ export function useMatchFlow() {
           eta_min: Math.round(r.time_typical_min),
           origin_id: originId,
           reason: opts?.reason,
+          sent_to_many: opts?.many === true,
         });
         if (sentFor !== caseNo.current) return withdraw(created.id);
         setLastAlertHospital(r.hospital_id);
         setSendStates((s) => ({ ...s, [r.hospital_id]: 'sent' }));
-        setReplies((rs) => ({ ...rs, [r.hospital_id]: { id: created.id, sentAt: Date.now(), state: 'waiting', etaMin: Math.round(r.time_typical_min), stabilise: opts?.stabilise === true } }));
+        const stabilise = opts?.stabilise === true;
+        const tooLate = !stabilise && destinationAt.current >= startedAt;
+        if (tooLate) withdraw(created.id);
+        const tracked: Tracked = {
+          id: created.id,
+          sentAt: Date.now(),
+          state: tooLate ? 'cancelled' : 'waiting',
+          etaMin: Math.round(r.time_typical_min),
+          stabilise,
+          rank: r.rank ?? 0,
+        };
+        setReplies((rs) => ({ ...rs, [r.hospital_id]: tracked }));
       } catch {
         if (sentFor !== caseNo.current) return;
         setSendStates((s) => ({ ...s, [r.hospital_id]: 'error' }));
@@ -150,7 +165,7 @@ export function useMatchFlow() {
       if (accepted?.id) withdraw(accepted.id); // their inbox must not keep expecting us
       setReplies((rs) => ({
         ...rs,
-        [hospitalId]: { ...(rs[hospitalId] ?? { id: '', sentAt: Date.now(), etaMin: 0, stabilise: false }), state: 'declined' },
+        [hospitalId]: { ...(rs[hospitalId] ?? { id: '', sentAt: Date.now(), etaMin: 0, stabilise: false, rank: 0 }), state: 'declined' },
       }));
       setDeclinedIds((d) => (d.includes(hospitalId) ? d : [...d, hospitalId]));
       setRefusalUnsaved(false);
@@ -180,33 +195,34 @@ export function useMatchFlow() {
       if (busy) return;
       busy = true;
       const pending = Object.entries(repliesRef.current).filter(([, v]) => isOpen(v.state));
-      const changes: { hospitalId: string; id: string; state: ReplyState; at: string }[] = [];
-      for (const [hospitalId, tracked] of pending) {
+      const changes: { hospitalId: string; id: string; state: ReplyState; rank: number }[] = [];
+      // Asked together, so the answers are one snapshot of who has accepted.
+      const check = async ([hospitalId, tracked]: [string, Tracked]) => {
         let next: ReplyState = tracked.state;
-        let at = '';
         try {
           const p = await getPrealert(hospitalId, tracked.id);
           if (p.status !== 'pending') next = p.status;
-          at = p.reply?.at ?? '';
         } catch {
           // Keep waiting; the time limit still applies.
         }
         if (next === 'waiting' && Date.now() - tracked.sentAt >= NO_REPLY_MS) next = 'no_reply';
-        if (next !== tracked.state) changes.push({ hospitalId, id: tracked.id, state: next, at });
-      }
+        if (next !== tracked.state) changes.push({ hospitalId, id: tracked.id, state: next, rank: tracked.rank });
+      };
+      await Promise.all(pending.map(check));
       busy = false;
       if (stopped || changes.length === 0) return;
 
       const now = { ...repliesRef.current };
       const taken = new Set<boolean>();
-      // Earliest accept first, so two answers seen in the same check cannot swap the destination.
-      changes.sort((x, y) => x.at.localeCompare(y.at));
+      // Two accepts seen in the same check: the better ranked hospital wins.
+      changes.sort((x, y) => x.rank - y.rank);
       for (const change of changes) {
         const current = now[change.hospitalId];
         if (current?.id !== change.id || !isOpen(current.state)) continue; // replaced or cancelled meanwhile
         now[change.hospitalId] = { ...current, state: change.state };
         if (change.state !== 'accepted' || taken.has(current.stabilise)) continue;
         taken.add(current.stabilise);
+        if (!current.stabilise) destinationAt.current = Date.now();
         for (const [otherId, other] of Object.entries(now)) {
           if (otherId === change.hospitalId || other.stabilise !== current.stabilise || !isLive(other.state)) continue;
           withdraw(other.id);
@@ -233,6 +249,8 @@ export function useMatchFlow() {
     setReplies((rs) => (rs[hospitalId] ? { ...rs, [hospitalId]: { ...rs[hospitalId], etaMin } } : rs));
   }, []);
 
+  const destinationId = Object.entries(replies).find(([, v]) => v.state === 'accepted' && !v.stabilise)?.[0] ?? null;
+
   const replyStates: Record<string, ReplyState> = Object.fromEntries(Object.entries(replies).map(([k, v]) => [k, v.state]));
 
   return {
@@ -250,5 +268,6 @@ export function useMatchFlow() {
     sendPrealert,
     openAlerts,
     setSentEta,
+    destinationId,
   };
 }

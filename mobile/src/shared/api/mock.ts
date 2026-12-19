@@ -262,6 +262,7 @@ async function createPrealert(body: PrealertRequest): Promise<Prealert> {
     simulated: true,
     reply: null,
     reason: body.reason ?? null,
+    sent_to_many: body.sent_to_many === true,
   };
   prealerts = [p, ...prealerts];
   return p;

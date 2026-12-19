@@ -13,7 +13,7 @@ import { getPosition, nearestOrigin } from '@/shared/location';
 import { OperatorBanner, OperatorPicker } from './components/Operator';
 import { ChipRow, FormSection } from './components/FormSection';
 import { PlacePicker } from './components/PlacePicker';
-import { ResultCard } from './components/ResultCard';
+import { ResultCard, navigateTo } from './components/ResultCard';
 import { ExcludedList } from './components/ExcludedList';
 import { ClockGateBanner } from './components/ClockGateBanner';
 import { MapView } from './components/MapView';
@@ -24,6 +24,9 @@ const VIEW_MODES: { value: ViewMode; label: string }[] = [
   { value: 'list', label: 'List' },
   { value: 'map', label: 'Map' },
 ];
+
+/** A group alert leaves out hospitals this much slower than the best one in it. */
+const GROUP_SLOWER_MIN = 15;
 
 const FLOOD_SETTINGS: { value: FloodSetting; label: string }[] = [
   { value: 'auto', label: 'Auto' },
@@ -245,6 +248,19 @@ export function CrewScreen() {
       ? { name: bestOpen.name, onPress: () => flow.sendPrealert(bestOpen, match.request.condition, alertOrigin, ageBand) }
       : undefined;
 
+  const destination = hospitals.find((h) => h.id === flow.destinationId) ?? null;
+  // The top three worth asking together. Those already being asked are not sent a second alert.
+  const askable = (match?.results ?? []).filter((r) => flow.replyStates[r.hospital_id] !== 'declined' && r.specialist !== 'off_duty');
+  const group = askable.filter((r) => r.time_typical_min - askable[0].time_typical_min <= GROUP_SLOWER_MIN).slice(0, 3);
+  const toAlert = destination ? [] : group.filter((r) => !['waiting', 'accepted'].includes(flow.replyStates[r.hospital_id] ?? ''));
+  const sending = Object.values(flow.sendStates).includes('sending');
+  const alertGroup = () => {
+    if (!match) return;
+    for (const r of toAlert) {
+      flow.sendPrealert(r, match.request.condition, alertOrigin, ageBand, { many: group.length > 1 });
+    }
+  };
+
   return (
     <Screen
       key="results"
@@ -262,6 +278,12 @@ export function CrewScreen() {
         {flow.error ? <ErrorState message={flow.error} onRetry={retry} /> : null}
         {flow.refusalUnsaved && !flow.loading ? (
           <Text variant="caption" tone="alert">Refusal not recorded. The server could not be reached.</Text>
+        ) : null}
+        {destination ? (
+          <>
+            <Banner tone="ready" icon="check" title={`Go to ${destination.name}`} body="They accepted. Other alerts are cancelled." />
+            <Button label="Navigate in Google Maps" icon="route" fullWidth onPress={() => navigateTo(destination)} />
+          </>
         ) : null}
         {match && !flow.loading ? (
           <>
@@ -297,6 +319,15 @@ export function CrewScreen() {
                 {match.results.length > 0 ? (
                   <Text variant="caption" tone="muted">Ranked by travel time and how sure we are of the service. Times are usual to slow road time.</Text>
                 ) : null}
+                {toAlert.length > 0 ? (
+                  <Button
+                    label={toAlert.length === 1 ? `Alert ${toAlert[0].name}` : `Alert the top ${toAlert.length} at once`}
+                    icon="bell"
+                    onPress={alertGroup}
+                    loading={sending}
+                    fullWidth
+                  />
+                ) : null}
                 {match.results.map((r, i) => (
                   <ResultCard
                     key={r.hospital_id}
@@ -309,6 +340,7 @@ export function CrewScreen() {
                     onSend={(reason) => flow.sendPrealert(r, match.request.condition, alertOrigin, ageBand, { reason })}
                     needsReason={r.hospital_id !== bestOpen?.hospital_id && r.hospital_id !== topNotDeclined?.hospital_id}
                     next={next}
+                    quiet={toAlert.length > 0}
                     onRefused={() => originId && flow.refuse(r.hospital_id, match.request.condition, originId, period, ageBand, flood)}
                     floodMode={match.flood_mode}
                   />

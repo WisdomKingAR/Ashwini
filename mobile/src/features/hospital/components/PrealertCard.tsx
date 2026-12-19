@@ -40,6 +40,9 @@ export function PrealertCard({ alert, hospitalName, note, busy, onReply }: Props
           {alert.status === 'cancelled' ? <Badge label="Cancelled" tone="neutral" icon="cross" /> : null}
         </View>
         <Text variant="body">{`Age band ${alert.age_band}. Arrives in about ${alert.eta_min} min.`}</Text>
+        {alert.sent_to_many ? (
+          <Text variant="caption" tone="caution">Sent to more than one hospital. The first to accept gets the patient.</Text>
+        ) : null}
         {alert.status === 'cancelled' ? <Text variant="caption" tone="muted">The ambulance is going elsewhere.</Text> : null}
         {alert.reason ? (
           <Text variant="caption" tone="muted">{`Reason for choosing you: ${REASONS.find((r) => r.value === alert.reason)?.label}`}</Text>

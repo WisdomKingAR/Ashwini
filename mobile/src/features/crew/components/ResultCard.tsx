@@ -14,12 +14,18 @@ type Props = {
   onSend: (reason?: PrealertReason) => void;
   /** True when this is not the best choice: one reason is picked before the alert goes. */
   needsReason?: boolean;
+  /** True when the list has its own primary button, so the card button stays secondary. */
+  quiet?: boolean;
   next?: { name: string; onPress: () => void };
   onRerank?: () => void;
   onRefused?: () => void;
   floodMode?: boolean;
   destination?: { lat: number; lon: number };
 };
+
+// no origin: Google Maps starts from the phone's own location and applies its live traffic
+export const navigateTo = (to: { lat: number; lon: number }) =>
+  Linking.openURL(`https://www.google.com/maps/dir/?api=1&destination=${to.lat},${to.lon}&travelmode=driving&dir_action=navigate`);
 
 const SPECIALIST = { on_duty: 'Specialist on duty', off_duty: 'No specialist on duty now' } as const;
 
@@ -43,7 +49,7 @@ function RoadAndStaff({ result: { flood, slow_roads, specialist }, floodMode }: 
   );
 }
 
-export function ResultCard({ result, best = false, sendState, replyState, onSend, onRerank, onRefused, floodMode, destination, needsReason, next }: Props) {
+export function ResultCard({ result, best = false, sendState, replyState, onSend, onRerank, onRefused, floodMode, destination, needsReason, next, quiet }: Props) {
   const { space } = useTheme();
   const [asking, setAsking] = useState(false);
   const send = () => (needsReason ? setAsking(true) : onSend());
@@ -93,7 +99,7 @@ export function ResultCard({ result, best = false, sendState, replyState, onSend
           <Button
             label="Send pre-alert"
             icon="bell"
-            variant={best ? 'primary' : 'secondary'}
+            variant={best && !quiet ? 'primary' : 'secondary'}
             onPress={send}
             loading={sendState === 'sending'}
             fullWidth
@@ -101,17 +107,7 @@ export function ResultCard({ result, best = false, sendState, replyState, onSend
           />
         )}
         {destination && (replyState || sendState === 'sent') && replyState !== 'declined' && replyState !== 'cancelled' ? (
-          // no origin: Google Maps starts from the phone's own location and applies its live traffic
-          <Button
-            label="Navigate in Google Maps"
-            icon="route"
-            fullWidth
-            onPress={() =>
-              Linking.openURL(
-                `https://www.google.com/maps/dir/?api=1&destination=${destination.lat},${destination.lon}&travelmode=driving&dir_action=navigate`,
-              )
-            }
-          />
+          <Button label="Navigate in Google Maps" icon="route" fullWidth onPress={() => navigateTo(destination)} />
         ) : null}
         {sendState === 'error' ? (
           <Text variant="caption" tone="alert">

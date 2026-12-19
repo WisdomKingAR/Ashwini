@@ -147,6 +147,7 @@ export interface PrealertRequest {
   eta_min: number;
   origin_id?: string;
   reason?: PrealertReason;
+  sent_to_many?: boolean;
 }
 
 export type PrealertReason = 'patient_choice' | 'own_hospital' | 'cost' | 'crew_judgement';
@@ -165,6 +166,7 @@ export interface Prealert {
   reply?: { decision: 'accept' | 'decline'; at: string } | null;
   eta_updated_at?: string | null;
   reason?: PrealertReason | null;
+  sent_to_many?: boolean;
 }
 
 export type Decision = 'accept' | 'decline';

@@ -30,6 +30,7 @@ class PreAlert(models.Model):
     origin_id = models.CharField(max_length=8, null=True, blank=True)
     status = models.CharField(max_length=10, default='pending')   # pending | accepted | declined | cancelled
     created_at = models.DateTimeField(auto_now_add=True)
+    sent_to_many = models.BooleanField(default=False)   # other hospitals were alerted at the same moment
     replied_at = models.DateTimeField(null=True)
     eta_updated_at = models.DateTimeField(null=True)
     reason = models.CharField(max_length=20, null=True, blank=True)   # why not the best choice: a code, never text

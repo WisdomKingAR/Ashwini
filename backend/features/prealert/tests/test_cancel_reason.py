@@ -66,3 +66,17 @@ class ReasonTests(Base):
             r = self.post('/api/prealerts', {**BODY, 'reason': bad})
             self.assertEqual(r.status_code, 400, bad)
             self.assertIn('reason', r.json()['error']['fields'])
+
+
+class SentToManyTests(Base):
+    def test_flag_is_stored_and_listed(self):
+        self.make(sent_to_many=True)
+        self.assertIs(self.listed()['sent_to_many'], True)
+
+    def test_defaults_to_false_and_must_be_boolean(self):
+        self.make()
+        self.assertIs(self.listed()['sent_to_many'], False)
+        for bad in ('yes', 1, None):
+            r = self.post('/api/prealerts', {**BODY, 'sent_to_many': bad})
+            self.assertEqual(r.status_code, 400, bad)
+            self.assertIn('sent_to_many', r.json()['error']['fields'])

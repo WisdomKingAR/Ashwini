@@ -12,7 +12,7 @@ from features.routing import service as routing
 
 from .models import PreAlert
 
-ALLOWED_FIELDS = ('hospital_id', 'condition', 'age_band', 'eta_min', 'origin_id', 'reason')
+ALLOWED_FIELDS = ('hospital_id', 'condition', 'age_band', 'eta_min', 'origin_id', 'reason', 'sent_to_many')
 REQUIRED_FIELDS = ('hospital_id', 'condition', 'age_band', 'eta_min')
 AGE_BAND = re.compile(r'^(\d{1,3}-\d{1,3}|\d{1,3}\+)$')   # like "50-64" or "65+"
 PUBLIC_ID = re.compile(r'^pa_[0-9a-z]{1,20}$')
@@ -34,6 +34,7 @@ def serialise(a, with_reply=True):
         out['reply'] = ({'decision': 'decline' if a.status == 'declined' else 'accept', 'at': _iso(a.replied_at)}
                         if a.replied_at else None)
         out['reason'] = a.reason
+        out['sent_to_many'] = a.sent_to_many
         out['eta_updated_at'] = _iso(a.eta_updated_at)
     return out
 
@@ -95,13 +96,17 @@ def create(data):
     reason = data.get('reason')
     if reason is not None and reason not in REASONS:
         fields['reason'] = 'must be one of ' + ', '.join(REASONS)
+    many = data.get('sent_to_many', False)
+    if not isinstance(many, bool):
+        fields['sent_to_many'] = 'must be true or false'
     if fields:
         raise bad_request('Invalid pre-alert', fields)
     for _ in range(5):   # a public id collision (same second, same 3 random chars) is rare; retry with a fresh id
         try:
             with transaction.atomic():
                 a = PreAlert.objects.create(hospital_id=data['hospital_id'], condition=data['condition'],
-                                            age_band=data['age_band'], eta_min=eta, origin_id=origin, reason=reason)
+                                            age_band=data['age_band'], eta_min=eta, origin_id=origin, reason=reason,
+                                            sent_to_many=many)
             break
         except IntegrityError:
             continue
