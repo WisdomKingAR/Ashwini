@@ -19,6 +19,13 @@ class RoutingTests(SimpleTestCase):
             self.assertLessEqual(typical, free * high + 1e-6)
             self.assertAlmostEqual(slow, typical * 1.35)
 
+    def test_flood_detour_is_never_faster_than_the_usual_route(self):
+        for key in service._profile():
+            for period in ('peak', 'day', 'night'):
+                usual, _ = service.road_adjusted(10.0, period, key, False)
+                wet, _ = service.road_adjusted(10.0, period, key, True)
+                self.assertGreaterEqual(wet, usual - 1e-9, key)
+
     def test_every_pair_has_a_time_with_and_without_flood(self):
         # includes a pickup point that sits on the hospital itself (stored route of zero seconds)
         profile = service._profile()

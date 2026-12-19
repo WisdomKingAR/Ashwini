@@ -171,6 +171,23 @@ try:
     glide(300, 2)
     say("Directions to that hospital open in Google Maps")
     pump(4)
+    say("A hospital can also report that its heart specialist is not in")
+    tap("Hospital", 2.5)
+    tap("Change hospital", 1.2)
+    tap("Kokilaben", 2)
+    tap("Not on duty", 3.5)
+    say("The crew searches again")
+    tap("Crew", 2)
+    tap("Change case", 2)
+    tap("Find hospitals", 4)
+    say("That hospital moves to the bottom, marked no specialist on duty")
+    for _ in range(3):
+        found = js("""(()=>{const e=[...document.querySelectorAll('div')].find(x=>x.childElementCount===0&&x.textContent==='No specialist on duty now'&&x.checkVisibility({visibilityProperty:true})); if(!e) return false; e.scrollIntoView({behavior:'smooth',block:'center'}); return true;})()""")
+        if found:
+            break
+        pump(1)
+    print("specialist card found", found)
+    pump(6)
     tap("Evidence", 3)
     say("Every hospital claim comes from a public source, tagged by how sure we are")
     pump(2)
