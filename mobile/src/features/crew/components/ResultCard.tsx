@@ -13,9 +13,10 @@ type Props = {
   replyState?: ReplyState;
   onSend: () => void;
   onRerank?: () => void;
+  onRefused?: () => void;
 };
 
-export function ResultCard({ result, best = false, sendState, replyState, onSend, onRerank }: Props) {
+export function ResultCard({ result, best = false, sendState, replyState, onSend, onRerank, onRefused }: Props) {
   const { space } = useTheme();
   const range = `${Math.round(result.time_typical_min)} to ${Math.round(result.time_slow_min)} min`;
   return (
@@ -37,7 +38,7 @@ export function ResultCard({ result, best = false, sendState, replyState, onSend
           {result.learned ? <Text variant="caption" tone="muted">Updated by hospital replies</Text> : null}
         </View>
         {replyState ? (
-          <ReplyStatus state={replyState} onRerank={onRerank} onResend={onSend} />
+          <ReplyStatus state={replyState} onRerank={onRerank} onResend={onSend} onRefused={onRefused} />
         ) : sendState === 'sent' ? (
           <Badge label="Pre-alert sent" tone="ready" icon="check" />
         ) : (

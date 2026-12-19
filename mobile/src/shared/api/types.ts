@@ -57,7 +57,9 @@ export interface OriginsResponse {
 
 export interface MatchRequest {
   condition: Condition;
-  origin_id: string;
+  /** Exactly one of origin_id and from_hospital_id says where the ambulance is. */
+  origin_id?: string;
+  from_hospital_id?: string;
   period: Period;
 }
 
@@ -115,7 +117,7 @@ export interface PrealertRequest {
   condition: Condition;
   age_band: AgeBand;
   eta_min: number;
-  origin_id: string;
+  origin_id?: string;
 }
 
 export type PrealertStatus = 'pending' | 'accepted' | 'declined';

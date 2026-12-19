@@ -9,9 +9,11 @@ type Props = {
   state: ReplyState;
   onRerank?: () => void;
   onResend?: () => void;
+  /** Offered once a pre-alert is accepted, in case the hospital turns the patient away on arrival. */
+  onRefused?: () => void;
 };
 
-export function ReplyStatus({ state, onRerank, onResend }: Props) {
+export function ReplyStatus({ state, onRerank, onResend, onRefused }: Props) {
   const { space } = useTheme();
   return (
     <View style={{ gap: space['2'] }}>
@@ -21,7 +23,14 @@ export function ReplyStatus({ state, onRerank, onResend }: Props) {
           <Button label="Reply as the hospital (demo)" icon="hospital" variant="secondary" onPress={() => router.push('/hospital')} fullWidth />
         </>
       ) : null}
-      {state === 'accepted' ? <Badge label="Accepted" tone="ready" icon="check" /> : null}
+      {state === 'accepted' ? (
+        <>
+          <Badge label="Accepted" tone="ready" icon="check" />
+          {onRefused ? (
+            <Button label="Refused on arrival" icon="cross" variant="secondary" tone="alert" onPress={onRefused} fullWidth />
+          ) : null}
+        </>
+      ) : null}
       {state === 'declined' ? (
         <>
           <Badge label="Declined" tone="alert" icon="cross" />

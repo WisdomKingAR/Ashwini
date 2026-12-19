@@ -13,6 +13,7 @@ import { ResultCard } from './components/ResultCard';
 import { ExcludedList } from './components/ExcludedList';
 import { ClockGateBanner } from './components/ClockGateBanner';
 import { MapView } from './components/MapView';
+import { SavedListBanner } from './components/SavedListBanner';
 import { Segmented } from '@/shared/ui/Segmented';
 
 const VIEW_MODES: { value: ViewMode; label: string }[] = [
@@ -64,14 +65,26 @@ export function CrewScreen() {
   }
 
   const match = flow.result;
-  const rerank = () => originId && flow.run(condition, originId, period, { rerank: true });
+  // After a refusal the ambulance is at that hospital: searches, map and pre-alerts start from there.
+  const at = hospitals.find((h) => h.id === flow.fromHospitalId) ?? null;
+  const position = at ? { id: at.id, lat: at.lat, lon: at.lon, label: at.name } : selectedOrigin;
+  const alertOrigin = flow.fromHospitalId ? undefined : (originId ?? undefined);
+  const rerank = () => originId && flow.run(condition, originId, period, { rerank: true, fromHospitalId: flow.fromHospitalId });
+  const retry = () => (flow.declinedIds.length > 0 || flow.fromHospitalId ? rerank() : find());
+  const placeName = (id?: string) =>
+    origins.data?.presets.find((p) => p.origin_id === id)?.label ?? originList.find((o) => o.id === id)?.label ?? 'a chosen point';
+  const madeFor = (m: NonNullable<typeof match>) => {
+    const from = hospitals.find((h) => h.id === m.request.from_hospital_id)?.name ?? placeName(m.request.origin_id);
+    return `${from}, ${PERIODS.find((p) => p.value === m.request.period)?.label.toLowerCase()}`;
+  };
   const declinedCount = flow.declinedIds.length;
   const allDeclined =
     match !== null &&
     declinedCount > 0 &&
     (match.results.length === 0 || match.results.every((r) => flow.replyStates[r.hospital_id] === 'declined'));
   const er = match?.clock_gate.stabilise_status === 'ok' ? match.clock_gate.stabilise_at : null;
-  const summary = `${CONDITIONS.find((c) => c.value === condition)?.label}, ${origins.data.presets.find((p) => p.origin_id === originId)?.label ?? selectedOrigin?.label ?? 'chosen point'}`;
+  const place = at ? `now at ${at.name}` : (origins.data.presets.find((p) => p.origin_id === originId)?.label ?? selectedOrigin?.label ?? 'chosen point');
+  const summary = `${CONDITIONS.find((c) => c.value === condition)?.label}, ${place}`;
   const when = `${PERIODS.find((p) => p.value === period)?.label}, age ${ageBand}`;
   const find = () => {
     if (!originId) return;
@@ -139,9 +152,13 @@ export function CrewScreen() {
     >
       <View style={{ gap: space['3'] }}>
         {flow.loading ? <Loading label="Ranking hospitals" /> : null}
-        {flow.error ? <ErrorState message={flow.error} onRetry={find} /> : null}
+        {flow.error ? <ErrorState message={flow.error} onRetry={retry} /> : null}
+        {flow.refusalUnsaved && !flow.loading ? (
+          <Text variant="caption" tone="alert">Refusal not recorded. The server could not be reached.</Text>
+        ) : null}
         {match && !flow.loading ? (
           <>
+            {flow.savedAt !== null ? <SavedListBanner at={flow.savedAt} madeFor={madeFor(match)} onRetry={retry} /> : null}
             <Segmented options={VIEW_MODES} value={mode} onChange={setMode} />
             {declinedCount > 0 ? (
               <Text variant="caption" tone="muted">
@@ -155,15 +172,15 @@ export function CrewScreen() {
                 body="No listed hospital has a registry claim for this service. Call the dispatcher."
               />
             ) : null}
-            {match.results.length > 0 && mode === 'map' && selectedOrigin ? (
-              <MapView hospitals={hospitals} origin={selectedOrigin} results={match.results} stabiliseId={er?.hospital_id} />
+            {match.results.length > 0 && mode === 'map' && position ? (
+              <MapView hospitals={hospitals} origin={position} results={match.results} stabiliseId={er?.hospital_id} />
             ) : (
               <>
                 <ClockGateBanner
                   match={match}
                   sendState={er ? flow.sendStates[er.hospital_id] : undefined}
                   replyState={er ? flow.replyStates[er.hospital_id] : undefined}
-                  onPrealertStabilise={() => er && originId && flow.sendPrealert(er, match.request.condition, originId, ageBand)}
+                  onPrealertStabilise={() => er && flow.sendPrealert(er, match.request.condition, alertOrigin, ageBand)}
                   onRerank={rerank}
                 />
                 {match.results.length > 0 ? (
@@ -173,11 +190,12 @@ export function CrewScreen() {
                   <ResultCard
                     key={r.hospital_id}
                     result={r}
-                    best={i === 0 && !er}
+                    best={!er && r.hospital_id === match.results.find((x) => flow.replyStates[x.hospital_id] !== 'declined')?.hospital_id}
                     sendState={flow.sendStates[r.hospital_id]}
                     replyState={flow.replyStates[r.hospital_id]}
                     onRerank={rerank}
-                    onSend={() => originId && flow.sendPrealert(r, match.request.condition, originId, ageBand)}
+                    onSend={() => flow.sendPrealert(r, match.request.condition, alertOrigin, ageBand)}
+                    onRefused={() => originId && flow.refuse(r.hospital_id, match.request.condition, originId, period, ageBand)}
                   />
                 ))}
                 <ExcludedList items={match.excluded} />
