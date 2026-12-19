@@ -3,6 +3,7 @@ import { Pressable, View } from 'react-native';
 import { Icon, Text, Button } from '@/shared/ui';
 import { useTheme } from '@/shared/theme';
 import type { Hospital, Origin, OriginPreset } from '@/shared/api';
+import type { LiveLocation } from '../hooks/useLiveLocation';
 
 /** "far hospital example. Nearest data point to ..." becomes "Far hospital example". */
 const plainNote = (note: string) => {
@@ -26,6 +27,8 @@ type Props = {
   hospitals: Hospital[];
   selectedId: string | null;
   onSelect: (originId: string) => void;
+  location: LiveLocation;
+  onUseLocation: () => void;
 };
 
 function Row({ title, subtitle, selected, onPress }: { title: string; subtitle?: string; selected: boolean; onPress: () => void }) {
@@ -64,15 +67,21 @@ function Row({ title, subtitle, selected, onPress }: { title: string; subtitle?:
   );
 }
 
-export function PlacePicker({ presets, origins, hospitals, selectedId, onSelect }: Props) {
+export function PlacePicker({ presets, origins, hospitals, selectedId, onSelect, location, onUseLocation }: Props) {
   const { space } = useTheme();
   const [more, setMore] = useState(false);
   const presetIds = new Set(presets.map((p) => p.origin_id));
   const others = origins.filter((o) => !presetIds.has(o.id));
   return (
     <View style={{ gap: space['2'] }}>
+      <Row
+        title="Use my location"
+        subtitle={location.busy ? 'Finding you' : (location.message ?? 'Your coordinates stay on this phone')}
+        selected={location.live}
+        onPress={onUseLocation}
+      />
       {presets.map((p) => (
-        <Row key={p.id} title={p.label} subtitle={plainNote(p.note)} selected={selectedId === p.origin_id} onPress={() => onSelect(p.origin_id)} />
+        <Row key={p.id} title={p.label} subtitle={plainNote(p.note)} selected={!location.live && selectedId === p.origin_id} onPress={() => onSelect(p.origin_id)} />
       ))}
       <Button
         variant="quiet"
@@ -84,7 +93,7 @@ export function PlacePicker({ presets, origins, hospitals, selectedId, onSelect 
             <Row
               key={o.id}
               title={o.label ?? describe(o, hospitals)}
-              selected={selectedId === o.id}
+              selected={!location.live && selectedId === o.id}
               onPress={() => onSelect(o.id)}
             />
           ))

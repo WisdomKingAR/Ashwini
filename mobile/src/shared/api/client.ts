@@ -11,6 +11,9 @@ import type {
   ReplyResponse,
   SimulationSummary,
   ApiErrorBody,
+  Conditions,
+  DutyRequest,
+  DutyStatus,
 } from './types';
 import { mockApi } from './mock';
 import { ApiError } from './errors';
@@ -95,6 +98,11 @@ const live = {
   getLedger: () => request<LedgerResponse>('/ledger'),
   resetLedger: () => request<{ status: string }>('/ledger/reset', { method: 'POST', body: {} }),
   getSimulationSummary: () => request<SimulationSummary>('/simulation/summary'),
+  getConditions: () => request<Conditions>('/conditions'),
+  getDuty: (hospital: string) => request<{ statuses: DutyStatus[] }>(`/duty?hospital_id=${encodeURIComponent(hospital)}`),
+  setDuty: (body: DutyRequest) => request<unknown>('/duty', { method: 'POST', body }),
+  updateEta: (id: string, etaMin: number) =>
+    request<Prealert>(`/prealerts/${encodeURIComponent(id)}/eta`, { method: 'POST', body: { eta_min: etaMin } }),
 };
 
 export const isMockMode = USE_MOCK;
@@ -111,3 +119,7 @@ export const replyPrealert = impl.replyPrealert;
 export const getLedger = impl.getLedger;
 export const resetLedger = impl.resetLedger;
 export const getSimulationSummary = impl.getSimulationSummary;
+export const getConditions = impl.getConditions;
+export const getDuty = impl.getDuty;
+export const setDuty = impl.setDuty;
+export const updateEta = impl.updateEta;

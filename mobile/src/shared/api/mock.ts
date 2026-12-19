@@ -14,6 +14,9 @@ import type {
   MatchRequest,
   MatchResponse,
   ClockGate,
+  Conditions,
+  DutyRequest,
+  DutyStatus,
   MatchResult,
   Period,
   Prealert,
@@ -199,7 +202,40 @@ async function match(req: MatchRequest): Promise<MatchResponse> {
     },
     results,
     excluded,
+    flood_mode: req.flood === 'on',
   };
+}
+
+let duty: (DutyRequest & { at: number })[] = [];
+
+async function getConditions(): Promise<Conditions> {
+  await wait(100);
+  return { period: 'peak', rain_mm_h: null, flood_mode: false, source: 'Open-Meteo' };
+}
+
+async function getDuty(hospital: string): Promise<{ statuses: DutyStatus[] }> {
+  await wait(100);
+  const statuses = duty
+    .filter((d) => d.hospital_id === hospital)
+    .map((d) => ({ service: d.service, available: d.available, minutes_old: Math.floor((Date.now() - d.at) / 60000) }))
+    .filter((d) => d.minutes_old < 120);
+  return { statuses };
+}
+
+async function setDuty(body: DutyRequest) {
+  await wait(100);
+  duty = [...duty.filter((d) => d.hospital_id !== body.hospital_id || d.service !== body.service), { ...body, at: Date.now() }];
+  return {};
+}
+
+async function updateEta(id: string, etaMin: number): Promise<Prealert> {
+  await wait(100);
+  const p = prealerts.find((x) => x.id === id);
+  if (!p) throw new ApiError('not_found', 'Pre-alert not found', 404);
+  if (p.status === 'declined') throw new ApiError('conflict', 'This pre-alert was declined', 409);
+  const updated = { ...p, eta_min: etaMin, eta_updated_at: new Date().toISOString() };
+  prealerts = prealerts.map((x) => (x.id === id ? updated : x));
+  return updated;
 }
 
 async function createPrealert(body: PrealertRequest): Promise<Prealert> {
@@ -317,4 +353,8 @@ export const mockApi = {
   getLedger,
   resetLedger,
   getSimulationSummary,
+  getConditions,
+  getDuty,
+  setDuty,
+  updateEta,
 };

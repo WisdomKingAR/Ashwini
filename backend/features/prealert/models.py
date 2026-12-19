@@ -31,3 +31,4 @@ class PreAlert(models.Model):
     status = models.CharField(max_length=10, default='pending')   # pending | accepted | declined
     created_at = models.DateTimeField(auto_now_add=True)
     replied_at = models.DateTimeField(null=True)
+    eta_updated_at = models.DateTimeField(null=True)

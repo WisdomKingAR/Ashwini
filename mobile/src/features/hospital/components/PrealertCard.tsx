@@ -23,6 +23,8 @@ function timeReceived(iso: string) {
   return Number.isNaN(d.getTime()) ? '' : d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
 }
 
+const minutesAgo = (iso: string) => Math.max(0, Math.floor((Date.now() - new Date(iso).getTime()) / 60000));
+
 export function PrealertCard({ alert, hospitalName, note, busy, onReply }: Props) {
   const { space } = useTheme();
   const pending = alert.status === 'pending';
@@ -36,6 +38,9 @@ export function PrealertCard({ alert, hospitalName, note, busy, onReply }: Props
           {pending ? <Badge label="Waiting for reply" tone="caution" icon="clock" /> : null}
         </View>
         <Text variant="body">{`Age band ${alert.age_band}. Arrives in about ${alert.eta_min} min.`}</Text>
+        {alert.eta_updated_at ? (
+          <Text variant="caption" tone="primary">{`Arrival time updated ${minutesAgo(alert.eta_updated_at)} min ago`}</Text>
+        ) : null}
         <Text variant="caption" tone="muted">{`Received ${timeReceived(alert.created_at)}. Simulated pre-alert.`}</Text>
         {pending ? (
           <View style={{ flexDirection: 'row', gap: space['2'] }}>

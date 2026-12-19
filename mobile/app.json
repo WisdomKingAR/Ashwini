@@ -26,7 +26,13 @@
     },
     "plugins": [
       "expo-router",
-      "expo-font"
+      "expo-font",
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "ASHWINI uses your location to pick the nearest road point and update the arrival time. Your coordinates stay on this phone."
+        }
+      ]
     ],
     "scheme": "ashwini",
     "runtimeVersion": {

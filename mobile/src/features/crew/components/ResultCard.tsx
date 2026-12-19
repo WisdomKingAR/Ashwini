@@ -14,9 +14,32 @@ type Props = {
   onSend: () => void;
   onRerank?: () => void;
   onRefused?: () => void;
+  floodMode?: boolean;
 };
 
-export function ResultCard({ result, best = false, sendState, replyState, onSend, onRerank, onRefused }: Props) {
+const SPECIALIST = { on_duty: 'Specialist on duty', off_duty: 'No specialist on duty now' } as const;
+
+/** Flood, slow road and specialist lines. Fields the server does not send are left out. */
+function RoadAndStaff({ result: { flood, slow_roads, specialist }, floodMode }: { result: MatchResult; floodMode?: boolean }) {
+  const zones = flood?.zones.join(', ');
+  return (
+    <View>
+      {floodMode && flood?.state === 'clear' ? <Text variant="caption" tone="muted">No known flood spot on the route</Text> : null}
+      {floodMode && flood?.state === 'detour' ? <Text variant="caption" tone="caution">{`Detour around flooding at ${zones}`}</Text> : null}
+      {floodMode && flood?.state === 'flooded_no_detour' ? (
+        <Text variant="caption" tone="alert" weight="bold">{`Route is flooded at ${zones}. No detour found`}</Text>
+      ) : null}
+      {slow_roads?.length ? <Text variant="caption" tone="muted">{`Slow roads: ${slow_roads.join(', ')}`}</Text> : null}
+      {specialist !== undefined ? (
+        <Text variant="caption" tone={specialist === 'on_duty' ? 'ready' : specialist === 'off_duty' ? 'alert' : 'muted'}>
+          {specialist ? SPECIALIST[specialist] : 'Specialist status not reported'}
+        </Text>
+      ) : null}
+    </View>
+  );
+}
+
+export function ResultCard({ result, best = false, sendState, replyState, onSend, onRerank, onRefused, floodMode }: Props) {
   const { space } = useTheme();
   const range = `${Math.round(result.time_typical_min)} to ${Math.round(result.time_slow_min)} min`;
   return (
@@ -37,6 +60,7 @@ export function ResultCard({ result, best = false, sendState, replyState, onSend
           </Text>
           {result.learned ? <Text variant="caption" tone="muted">Updated by hospital replies</Text> : null}
         </View>
+        <RoadAndStaff result={result} floodMode={floodMode} />
         {replyState ? (
           <ReplyStatus state={replyState} onRerank={onRerank} onResend={onSend} onRefused={onRefused} />
         ) : sendState === 'sent' ? (

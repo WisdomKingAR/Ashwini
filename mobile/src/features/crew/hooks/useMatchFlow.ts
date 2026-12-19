@@ -10,6 +10,7 @@ import {
   match as apiMatch,
   type AgeBand,
   type Condition,
+  type FloodSetting,
   type MatchResponse,
   type MatchResult,
   type Period,
@@ -23,7 +24,7 @@ const NO_REPLY_MS = 45000;
 
 const isOpen = (s: ReplyState) => s === 'waiting' || s === 'no_reply';
 
-type Tracked = { id: string; sentAt: number; state: ReplyState };
+type Tracked = { id: string; sentAt: number; state: ReplyState; etaMin: number };
 type Sendable = Pick<MatchResult, 'hospital_id' | 'time_typical_min'>;
 
 export function useMatchFlow() {
@@ -43,7 +44,7 @@ export function useMatchFlow() {
   const generation = useRef(0);
 
   const run = useCallback(
-    async (condition: Condition, originId: string, period: Period, opts?: { rerank?: boolean; fromHospitalId?: string | null }) => {
+    async (condition: Condition, originId: string, period: Period, opts?: { rerank?: boolean; fromHospitalId?: string | null; flood?: FloodSetting }) => {
       generation.current += 1;
       const gen = generation.current;
       const from = opts?.fromHospitalId ?? null;
@@ -65,6 +66,7 @@ export function useMatchFlow() {
         const next = await apiMatch({
           condition,
           period,
+          flood: opts?.flood ?? 'auto',
           ...(from ? { from_hospital_id: from } : { origin_id: originId }),
         });
         saveRanking(next);
@@ -102,7 +104,7 @@ export function useMatchFlow() {
         if (gen !== generation.current) return;
         setLastAlertHospital(r.hospital_id);
         setSendStates((s) => ({ ...s, [r.hospital_id]: 'sent' }));
-        setReplies((rs) => ({ ...rs, [r.hospital_id]: { id: created.id, sentAt: Date.now(), state: 'waiting' } }));
+        setReplies((rs) => ({ ...rs, [r.hospital_id]: { id: created.id, sentAt: Date.now(), state: 'waiting', etaMin: Math.round(r.time_typical_min) } }));
       } catch {
         if (gen !== generation.current) return;
         setSendStates((s) => ({ ...s, [r.hospital_id]: 'error' }));
@@ -114,14 +116,14 @@ export function useMatchFlow() {
   // Refused on arrival: rank again from this hospital at once. The decline is recorded alongside through the
   // normal pre-alert reply, so the hospital's record learns it. The crew never waits on that save.
   const refuse = useCallback(
-    async (hospitalId: string, condition: Condition, originId: string, period: Period, ageBand: AgeBand) => {
+    async (hospitalId: string, condition: Condition, originId: string, period: Period, ageBand: AgeBand, flood: FloodSetting) => {
       setReplies((rs) => ({
         ...rs,
-        [hospitalId]: { id: rs[hospitalId]?.id ?? '', sentAt: rs[hospitalId]?.sentAt ?? Date.now(), state: 'declined' },
+        [hospitalId]: { ...(rs[hospitalId] ?? { id: '', sentAt: Date.now(), etaMin: 0 }), state: 'declined' },
       }));
       setDeclinedIds((d) => (d.includes(hospitalId) ? d : [...d, hospitalId]));
       setRefusalUnsaved(false);
-      run(condition, originId, period, { rerank: true, fromHospitalId: hospitalId });
+      run(condition, originId, period, { rerank: true, fromHospitalId: hospitalId, flood });
       const gen = generation.current;
       try {
         const created = await createPrealert({ hospital_id: hospitalId, condition, age_band: ageBand, eta_min: 0 });
@@ -157,7 +159,7 @@ export function useMatchFlow() {
         if (next === tracked.state) continue;
         setReplies((rs) =>
           rs[hospitalId]?.id === tracked.id && rs[hospitalId].state === tracked.state
-            ? { ...rs, [hospitalId]: { ...tracked, state: next } }
+            ? { ...rs, [hospitalId]: { ...rs[hospitalId], state: next } }
             : rs,
         );
         if (next === 'declined') setDeclinedIds((d) => (d.includes(hospitalId) ? d : [...d, hospitalId]));
@@ -166,6 +168,14 @@ export function useMatchFlow() {
     const timer = setInterval(tick, POLL_MS);
     return () => clearInterval(timer);
   }, [waiting, result]);
+
+  // Alerts that can still take a new arrival time: not yet declined.
+  const openAlerts = Object.entries(replies)
+    .filter(([, v]) => v.state !== 'declined')
+    .map(([hospitalId, v]) => ({ hospitalId, id: v.id, etaMin: v.etaMin }));
+  const setSentEta = useCallback((hospitalId: string, etaMin: number) => {
+    setReplies((rs) => (rs[hospitalId] ? { ...rs, [hospitalId]: { ...rs[hospitalId], etaMin } } : rs));
+  }, []);
 
   const replyStates: Record<string, ReplyState> = Object.fromEntries(Object.entries(replies).map(([k, v]) => [k, v.state]));
 
@@ -182,5 +192,7 @@ export function useMatchFlow() {
     run,
     refuse,
     sendPrealert,
+    openAlerts,
+    setSentEta,
   };
 }
