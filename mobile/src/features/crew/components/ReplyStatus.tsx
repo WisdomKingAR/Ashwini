@@ -11,9 +11,11 @@ type Props = {
   onResend?: () => void;
   /** Offered once a pre-alert is accepted, in case the hospital turns the patient away on arrival. */
   onRefused?: () => void;
+  /** After a decline: alert the next hospital in one tap. Takes the place of Re-rank. */
+  next?: { name: string; onPress: () => void };
 };
 
-export function ReplyStatus({ state, onRerank, onResend, onRefused }: Props) {
+export function ReplyStatus({ state, onRerank, onResend, onRefused, next }: Props) {
   const { space } = useTheme();
   return (
     <View style={{ gap: space['2'] }}>
@@ -34,7 +36,17 @@ export function ReplyStatus({ state, onRerank, onResend, onRefused }: Props) {
       {state === 'declined' ? (
         <>
           <Badge label="Declined" tone="alert" icon="cross" />
-          {onRerank ? <Button label="Re-rank" icon="refresh" variant="secondary" onPress={onRerank} fullWidth /> : null}
+          {next ? (
+            <Button label={`Alert next best: ${next.name}`} icon="bell" onPress={next.onPress} fullWidth />
+          ) : onRerank ? (
+            <Button label="Re-rank" icon="refresh" variant="secondary" onPress={onRerank} fullWidth />
+          ) : null}
+        </>
+      ) : null}
+      {state === 'cancelled' ? (
+        <>
+          <Badge label="Cancelled, going elsewhere" tone="caution" icon="cross" />
+          {onResend ? <Button label="Send again" icon="bell" variant="secondary" onPress={onResend} fullWidth /> : null}
         </>
       ) : null}
       {state === 'no_reply' ? (

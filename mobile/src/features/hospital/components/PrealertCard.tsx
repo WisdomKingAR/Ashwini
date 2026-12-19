@@ -3,6 +3,7 @@ import { View } from 'react-native';
 import { Badge, Button, Card, Text } from '@/shared/ui';
 import { useTheme } from '@/shared/theme';
 import {
+  REASONS,
   SERVICE_CARE_LABEL,
   conditionLabel,
   type Decision,
@@ -36,8 +37,13 @@ export function PrealertCard({ alert, hospitalName, note, busy, onReply }: Props
           {alert.status === 'accepted' ? <Badge label="Accepted" tone="ready" icon="check" /> : null}
           {alert.status === 'declined' ? <Badge label="Declined" tone="alert" icon="cross" /> : null}
           {pending ? <Badge label="Waiting for reply" tone="caution" icon="clock" /> : null}
+          {alert.status === 'cancelled' ? <Badge label="Cancelled" tone="neutral" icon="cross" /> : null}
         </View>
         <Text variant="body">{`Age band ${alert.age_band}. Arrives in about ${alert.eta_min} min.`}</Text>
+        {alert.status === 'cancelled' ? <Text variant="caption" tone="muted">The ambulance is going elsewhere.</Text> : null}
+        {alert.reason ? (
+          <Text variant="caption" tone="muted">{`Reason for choosing you: ${REASONS.find((r) => r.value === alert.reason)?.label}`}</Text>
+        ) : null}
         {alert.eta_updated_at ? (
           <Text variant="caption" tone="primary">{`Arrival time updated ${minutesAgo(alert.eta_updated_at)} min ago`}</Text>
         ) : null}

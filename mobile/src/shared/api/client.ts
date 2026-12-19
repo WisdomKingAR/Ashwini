@@ -101,6 +101,8 @@ const live = {
   getConditions: () => request<Conditions>('/conditions'),
   getDuty: (hospital: string) => request<{ statuses: DutyStatus[] }>(`/duty?hospital_id=${encodeURIComponent(hospital)}`),
   setDuty: (body: DutyRequest) => request<unknown>('/duty', { method: 'POST', body }),
+  cancelPrealert: (id: string) =>
+    request<Prealert>(`/prealerts/${encodeURIComponent(id)}/cancel`, { method: 'POST', body: {} }),
   updateEta: (id: string, etaMin: number) =>
     request<Prealert>(`/prealerts/${encodeURIComponent(id)}/eta`, { method: 'POST', body: { eta_min: etaMin } }),
 };
@@ -123,3 +125,4 @@ export const getConditions = impl.getConditions;
 export const getDuty = impl.getDuty;
 export const setDuty = impl.setDuty;
 export const updateEta = impl.updateEta;
+export const cancelPrealert = impl.cancelPrealert;

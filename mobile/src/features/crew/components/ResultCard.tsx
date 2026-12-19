@@ -1,8 +1,8 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Linking, View } from 'react-native';
-import { Badge, Button, Card, EvidenceMark, Text } from '@/shared/ui';
+import { Badge, Button, Card, Chip, EvidenceMark, Text } from '@/shared/ui';
 import { useTheme } from '@/shared/theme';
-import type { MatchResult } from '@/shared/api';
+import { REASONS, type MatchResult, type PrealertReason } from '@/shared/api';
 import type { ReplyState, SendState } from '../types';
 import { ReplyStatus } from './ReplyStatus';
 
@@ -11,7 +11,10 @@ type Props = {
   best?: boolean;
   sendState?: SendState;
   replyState?: ReplyState;
-  onSend: () => void;
+  onSend: (reason?: PrealertReason) => void;
+  /** True when this is not the best choice: one reason is picked before the alert goes. */
+  needsReason?: boolean;
+  next?: { name: string; onPress: () => void };
   onRerank?: () => void;
   onRefused?: () => void;
   floodMode?: boolean;
@@ -40,8 +43,10 @@ function RoadAndStaff({ result: { flood, slow_roads, specialist }, floodMode }: 
   );
 }
 
-export function ResultCard({ result, best = false, sendState, replyState, onSend, onRerank, onRefused, floodMode, destination }: Props) {
+export function ResultCard({ result, best = false, sendState, replyState, onSend, onRerank, onRefused, floodMode, destination, needsReason, next }: Props) {
   const { space } = useTheme();
+  const [asking, setAsking] = useState(false);
+  const send = () => (needsReason ? setAsking(true) : onSend());
   const range = `${Math.round(result.time_typical_min)} to ${Math.round(result.time_slow_min)} min`;
   return (
     <Card tone={best && result.within_budget ? 'ready' : 'default'}>
@@ -62,8 +67,26 @@ export function ResultCard({ result, best = false, sendState, replyState, onSend
           {result.learned ? <Text variant="caption" tone="muted">Updated by hospital replies</Text> : null}
         </View>
         <RoadAndStaff result={result} floodMode={floodMode} />
-        {replyState ? (
-          <ReplyStatus state={replyState} onRerank={onRerank} onResend={onSend} onRefused={onRefused} />
+        {asking ? (
+          <View style={{ gap: space['2'] }}>
+            <Text variant="label">Why this hospital?</Text>
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space['2'] }}>
+              {REASONS.map((r) => (
+                <Chip
+                  key={r.value}
+                  label={r.label}
+                  selected={false}
+                  onPress={() => {
+                    setAsking(false);
+                    onSend(r.value);
+                  }}
+                />
+              ))}
+            </View>
+            <Button label="Do not send" variant="quiet" onPress={() => setAsking(false)} />
+          </View>
+        ) : replyState ? (
+          <ReplyStatus state={replyState} onRerank={onRerank} onResend={send} onRefused={onRefused} next={next} />
         ) : sendState === 'sent' ? (
           <Badge label="Pre-alert sent" tone="ready" icon="check" />
         ) : (
@@ -71,13 +94,13 @@ export function ResultCard({ result, best = false, sendState, replyState, onSend
             label="Send pre-alert"
             icon="bell"
             variant={best ? 'primary' : 'secondary'}
-            onPress={onSend}
+            onPress={send}
             loading={sendState === 'sending'}
             fullWidth
             accessibilityLabel={`Send pre-alert to ${result.name}`}
           />
         )}
-        {destination && (replyState || sendState === 'sent') && replyState !== 'declined' ? (
+        {destination && (replyState || sendState === 'sent') && replyState !== 'declined' && replyState !== 'cancelled' ? (
           // no origin: Google Maps starts from the phone's own location and applies its live traffic
           <Button
             label="Navigate in Google Maps"

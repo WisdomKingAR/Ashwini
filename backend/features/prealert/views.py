@@ -22,6 +22,12 @@ class EtaView(APIView):
         return Response(service.update_eta(alert_id, data['eta_min']))
 
 
+class CancelView(APIView):
+    def post(self, request, alert_id):
+        json_object(request, allowed=(), required=())
+        return Response(service.cancel(alert_id))
+
+
 class ReplyView(APIView):
     def post(self, request, alert_id):
         data = json_object(request, allowed=('decision',), required=('decision',))

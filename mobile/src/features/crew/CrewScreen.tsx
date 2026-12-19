@@ -9,6 +9,8 @@ import { useCrewData } from './hooks/useCrewData';
 import { useMatchFlow } from './hooks/useMatchFlow';
 import { useLiveLocation } from './hooks/useLiveLocation';
 import { useEtaUpdates } from './hooks/useEtaUpdates';
+import { getPosition, nearestOrigin } from '@/shared/location';
+import { OperatorBanner, OperatorPicker } from './components/Operator';
 import { ChipRow, FormSection } from './components/FormSection';
 import { PlacePicker } from './components/PlacePicker';
 import { ResultCard } from './components/ResultCard';
@@ -39,6 +41,7 @@ export function CrewScreen() {
   const [originId, setOriginId] = useState<string | null>(null);
   const [mode, setMode] = useState<ViewMode>('list');
   const [editing, setEditing] = useState(true);
+  const [operatorId, setOperatorId] = useState<string | null>(null);
   const [flood, setFlood] = useState<FloodSetting>('auto');
   const conditions = useRequest(getConditions);
   const periodChosen = useRef(false);
@@ -58,6 +61,16 @@ export function CrewScreen() {
   useEffect(() => {
     if (serverPeriod && !periodChosen.current) setPeriod(serverPeriod);
   }, [serverPeriod]);
+
+  const rerankRef = useRef<() => void>(() => {});
+  const declinedSeen = useRef(0);
+  useEffect(() => {
+    const more = flow.declinedIds.length > declinedSeen.current;
+    declinedSeen.current = flow.declinedIds.length;
+    // a refusal at the door has already re-ranked from that hospital
+    const atDoor = flow.declinedIds[flow.declinedIds.length - 1] === flow.fromHospitalId;
+    if (more && location.live && !atDoor) rerankRef.current();
+  }, [flow.declinedIds, flow.fromHospitalId, location.live]);
 
   const showResults = !editing && (flow.result !== null || flow.loading || flow.error !== null);
 
@@ -96,7 +109,26 @@ export function CrewScreen() {
   const at = hospitals.find((h) => h.id === flow.fromHospitalId) ?? null;
   const position = at ? { id: at.id, lat: at.lat, lon: at.lon, label: at.name } : selectedOrigin;
   const alertOrigin = flow.fromHospitalId ? undefined : (originId ?? undefined);
-  const rerank = () => originId && flow.run(condition, originId, period, { rerank: true, fromHospitalId: flow.fromHospitalId, flood });
+  // With live location on, a re-rank starts from where the ambulance is now.
+  const rerank = async () => {
+    if (!originId) return;
+    let from = originId;
+    let fromHospitalId = flow.fromHospitalId;
+    if (location.live) {
+      try {
+        const near = nearestOrigin(await getPosition(), originList);
+        if (near) {
+          from = near.origin.id;
+          fromHospitalId = null;
+          setOriginId(from);
+        }
+      } catch {
+        // No fix just now. Rank from the last known point.
+      }
+    }
+    flow.run(condition, from, period, { rerank: true, fromHospitalId, flood });
+  };
+  rerankRef.current = rerank;
   const retry = () => (flow.declinedIds.length > 0 || flow.fromHospitalId ? rerank() : find());
   const placeName = (id?: string) =>
     origins.data?.presets.find((p) => p.origin_id === id)?.label ?? originList.find((o) => o.id === id)?.label ?? 'a chosen point';
@@ -188,6 +220,10 @@ export function CrewScreen() {
           </Text>
         </FormSection>
 
+        <FormSection title="Ambulance belongs to (optional)">
+          <OperatorPicker hospitals={hospitals} selectedId={operatorId} onSelect={setOperatorId} />
+        </FormSection>
+
         <FormSection title="Patient age (sent with the pre-alert)">
           <ChipRow>
             {AGE_BANDS.map((a) => (
@@ -198,6 +234,16 @@ export function CrewScreen() {
       </Screen>
     );
   }
+
+  // The best hospital still worth asking: not one that declined or is silent.
+  const bestOpen = match?.results.find((x) => !['declined', 'no_reply'].includes(flow.replyStates[x.hospital_id] ?? ''));
+  // Sending the top choice again, silent or not, needs no reason.
+  const topNotDeclined = match?.results.find((x) => flow.replyStates[x.hospital_id] !== 'declined');
+  const nextState = bestOpen ? flow.replyStates[bestOpen.hospital_id] : undefined;
+  const next =
+    match && bestOpen && (nextState === undefined || nextState === 'cancelled')
+      ? { name: bestOpen.name, onPress: () => flow.sendPrealert(bestOpen, match.request.condition, alertOrigin, ageBand) }
+      : undefined;
 
   return (
     <Screen
@@ -221,6 +267,9 @@ export function CrewScreen() {
           <>
             {flow.savedAt !== null ? <SavedListBanner at={flow.savedAt} madeFor={madeFor(match)} onRetry={retry} /> : null}
             {match.flood_mode ? <Banner tone="caution" title="Monsoon routing is on" /> : null}
+            {operatorId && operatorId !== flow.fromHospitalId ? (
+              <OperatorBanner name={hospitals.find((h) => h.id === operatorId)?.name ?? operatorId} hospitalId={operatorId} results={match.results} />
+            ) : null}
             <Segmented options={VIEW_MODES} value={mode} onChange={setMode} />
             {declinedCount > 0 ? (
               <Text variant="caption" tone="muted">
@@ -242,7 +291,7 @@ export function CrewScreen() {
                   match={match}
                   sendState={er ? flow.sendStates[er.hospital_id] : undefined}
                   replyState={er ? flow.replyStates[er.hospital_id] : undefined}
-                  onPrealertStabilise={() => er && flow.sendPrealert(er, match.request.condition, alertOrigin, ageBand)}
+                  onPrealertStabilise={() => er && flow.sendPrealert(er, match.request.condition, alertOrigin, ageBand, { stabilise: true })}
                   onRerank={rerank}
                 />
                 {match.results.length > 0 ? (
@@ -257,7 +306,9 @@ export function CrewScreen() {
                     sendState={flow.sendStates[r.hospital_id]}
                     replyState={flow.replyStates[r.hospital_id]}
                     onRerank={rerank}
-                    onSend={() => flow.sendPrealert(r, match.request.condition, alertOrigin, ageBand)}
+                    onSend={(reason) => flow.sendPrealert(r, match.request.condition, alertOrigin, ageBand, { reason })}
+                    needsReason={r.hospital_id !== bestOpen?.hospital_id && r.hospital_id !== topNotDeclined?.hospital_id}
+                    next={next}
                     onRefused={() => originId && flow.refuse(r.hospital_id, match.request.condition, originId, period, ageBand, flood)}
                     floodMode={match.flood_mode}
                   />

@@ -228,11 +228,21 @@ async function setDuty(body: DutyRequest) {
   return {};
 }
 
+async function cancelPrealert(id: string): Promise<Prealert> {
+  await wait(100);
+  const p = prealerts.find((x) => x.id === id);
+  if (!p) throw new ApiError('not_found', 'Pre-alert not found', 404);
+  if (p.status !== 'pending' && p.status !== 'accepted') throw new ApiError('conflict', 'This pre-alert is already closed', 409);
+  const updated: Prealert = { ...p, status: 'cancelled' };
+  prealerts = prealerts.map((x) => (x.id === id ? updated : x));
+  return updated;
+}
+
 async function updateEta(id: string, etaMin: number): Promise<Prealert> {
   await wait(100);
   const p = prealerts.find((x) => x.id === id);
   if (!p) throw new ApiError('not_found', 'Pre-alert not found', 404);
-  if (p.status === 'declined') throw new ApiError('conflict', 'This pre-alert was declined', 409);
+  if (p.status === 'declined' || p.status === 'cancelled') throw new ApiError('conflict', 'This pre-alert is closed', 409);
   const updated = { ...p, eta_min: etaMin, eta_updated_at: new Date().toISOString() };
   prealerts = prealerts.map((x) => (x.id === id ? updated : x));
   return updated;
@@ -251,6 +261,7 @@ async function createPrealert(body: PrealertRequest): Promise<Prealert> {
     created_at: new Date().toISOString(),
     simulated: true,
     reply: null,
+    reason: body.reason ?? null,
   };
   prealerts = [p, ...prealerts];
   return p;
@@ -357,4 +368,5 @@ export const mockApi = {
   getDuty,
   setDuty,
   updateEta,
+  cancelPrealert,
 };

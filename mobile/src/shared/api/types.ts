@@ -146,9 +146,12 @@ export interface PrealertRequest {
   age_band: AgeBand;
   eta_min: number;
   origin_id?: string;
+  reason?: PrealertReason;
 }
 
-export type PrealertStatus = 'pending' | 'accepted' | 'declined';
+export type PrealertReason = 'patient_choice' | 'own_hospital' | 'cost' | 'crew_judgement';
+
+export type PrealertStatus = 'pending' | 'accepted' | 'declined' | 'cancelled';
 
 export interface Prealert {
   id: string;
@@ -161,6 +164,7 @@ export interface Prealert {
   simulated: boolean;
   reply?: { decision: 'accept' | 'decline'; at: string } | null;
   eta_updated_at?: string | null;
+  reason?: PrealertReason | null;
 }
 
 export type Decision = 'accept' | 'decline';

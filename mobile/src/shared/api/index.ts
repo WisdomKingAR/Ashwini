@@ -18,6 +18,7 @@ export {
   getDuty,
   setDuty,
   updateEta,
+  cancelPrealert,
 } from './client';
 export { useServerStatus } from './useServerStatus';
 export type { ServerStatus } from './useServerStatus';
