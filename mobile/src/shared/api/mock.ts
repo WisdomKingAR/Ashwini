@@ -29,6 +29,7 @@ const origins = originsJson as unknown as {
   origins: { id: string; lat: number; lon: number; label: string | null }[];
   presets: { id: string; label: string; origin_id: string; note: string }[];
   times_min: number[][];
+  hosp_times_min: number[][];
   hospital_ids: string[];
 };
 
@@ -90,13 +91,17 @@ async function getOrigins() {
 async function match(req: MatchRequest): Promise<MatchResponse> {
   await wait(500);
   const oi = origins.origins.findIndex((o) => o.id === req.origin_id);
-  if (oi < 0) throw new ApiError('bad_request', 'Unknown origin', 400, { origin_id: 'unknown origin' });
+  const fi = registry.hospitals.findIndex((h) => h.id === req.from_hospital_id);
+  if (req.from_hospital_id ? fi < 0 : oi < 0) {
+    throw new ApiError('bad_request', 'Unknown place', 400, { origin_id: 'unknown origin' });
+  }
+  const times = req.from_hospital_id ? origins.hosp_times_min[fi] : origins.times_min[oi];
   const svc = SERVICE_FOR[req.condition];
   const budget = BUDGET[req.condition];
   const rows = registry.hospitals.map((h, i) => {
-    const typical = round1(origins.times_min[oi][i] * MULT[req.period]);
+    const typical = round1(times[i] * MULT[req.period]);
     return { h, typical, slow: round1(typical * 1.35), b: belief(h, svc), p0: prior(h, svc) };
-  });
+  }).filter((r) => r.h.id !== req.from_hospital_id);
   // Gate uses the static registry prior only. Learned belief never excludes a hospital.
   const eligible = rows.filter((r) => r.p0 >= 0.5);
   const excluded: Excluded[] = rows

@@ -1,6 +1,7 @@
 import json
 from collections import Counter
 
+from django.conf import settings
 from django.test import TestCase
 
 from unittest import mock
@@ -339,3 +340,53 @@ class ContractShapeTests(TestCase):
     def test_non_object_body_is_400(self):
         r = self.client.post('/api/match', data='[1]', content_type='application/json')
         self.assertEqual(r.status_code, 400)
+
+
+def match_from(client, hospital='kokilaben', condition='heart_attack', period='peak', **extra):
+    body = {'condition': condition, 'from_hospital_id': hospital, 'period': period, **extra}
+    return client.post('/api/match', data=json.dumps(body), content_type='application/json')
+
+
+def matrix_free_flow_min(from_id, to_id):
+    M = json.loads((settings.BASE_DIR / 'data' / 'osrm_matrix.json').read_text(encoding='utf-8'))
+    cols = [registry.id_for_name(n) for n in M['hospitals']]
+    return M['hosp_to_hosp_s'][cols.index(from_id)][cols.index(to_id)] / 60.0
+
+
+class FromHospitalTests(TestCase):
+    """Refused at the door: rank again from the hospital where the ambulance is now."""
+
+    def test_uses_hospital_to_hospital_times_and_leaves_that_hospital_out(self):
+        res = match_from(self.client)
+        self.assertEqual(res.status_code, 200)
+        body = res.json()
+        self.assertEqual(body['request'], {'condition': 'heart_attack', 'from_hospital_id': 'kokilaben', 'period': 'peak'})
+        ids = [r['hospital_id'] for r in body['results']]
+        self.assertNotIn('kokilaben', ids)
+        self.assertNotIn('kokilaben', [e['hospital_id'] for e in body['excluded']])
+        self.assertEqual(len(ids), 12)   # 13 pass the cath gate, the refusing one is left out
+        for r in body['results']:
+            typical = matrix_free_flow_min('kokilaben', r['hospital_id']) * 2.2
+            self.assertAlmostEqual(r['time_typical_min'], typical, delta=0.06)
+            self.assertAlmostEqual(r['time_slow_min'], typical * 1.35, delta=0.06)
+
+    def test_stabilise_never_points_back_to_the_refusing_hospital(self):
+        for hid in registry.hospital_ids():
+            for condition in matching.CONDITIONS:
+                gate = match_from(self.client, hid, condition).json()['clock_gate']
+                if gate['stabilise_at']:
+                    self.assertNotEqual(gate['stabilise_at']['hospital_id'], hid)
+
+    def test_rejects_unknown_hospital(self):
+        res = match_from(self.client, 'nowhere')
+        self.assertEqual(res.status_code, 400)
+        self.assertIn('from_hospital_id', res.json()['error']['fields'])
+
+    def test_rejects_both_positions_and_neither(self):
+        both = match_from(self.client, origin_id=SHIMPOLI)
+        self.assertEqual(both.status_code, 400)
+        self.assertIn('from_hospital_id', both.json()['error']['fields'])
+        neither = self.client.post('/api/match', data=json.dumps({'condition': 'stroke', 'period': 'day'}),
+                                   content_type='application/json')
+        self.assertEqual(neither.status_code, 400)
+        self.assertIn('origin_id', neither.json()['error']['fields'])

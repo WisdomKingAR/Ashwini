@@ -2,6 +2,11 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   createPrealert,
   getPrealert,
+  isUnreachable,
+  replyPrealert,
+  savedRanking,
+  saveRanking,
+  ApiError,
   match as apiMatch,
   type AgeBand,
   type Condition,
@@ -28,13 +33,22 @@ export function useMatchFlow() {
   const [sendStates, setSendStates] = useState<Record<string, SendState>>({});
   const [replies, setReplies] = useState<Record<string, Tracked>>({});
   const [declinedIds, setDeclinedIds] = useState<string[]>([]);
+  /** Set after a refusal at the door: the ambulance is now at this hospital. */
+  const [fromHospitalId, setFromHospitalId] = useState<string | null>(null);
+  /** Time the shown list was made, only when it is a saved one because the server could not be reached. */
+  const [savedAt, setSavedAt] = useState<number | null>(null);
+  const [refusalUnsaved, setRefusalUnsaved] = useState(false);
   const repliesRef = useRef(replies);
   repliesRef.current = replies;
   const generation = useRef(0);
 
   const run = useCallback(
-    async (condition: Condition, originId: string, period: Period, opts?: { rerank?: boolean }) => {
+    async (condition: Condition, originId: string, period: Period, opts?: { rerank?: boolean; fromHospitalId?: string | null }) => {
       generation.current += 1;
+      const gen = generation.current;
+      const from = opts?.fromHospitalId ?? null;
+      setFromHospitalId(from);
+      setSavedAt(null);
       const keepDeclined = opts?.rerank === true;
       setLoading(true);
       setError(null);
@@ -43,21 +57,34 @@ export function useMatchFlow() {
       setSendStates((s) =>
         keepDeclined ? Object.fromEntries(Object.entries(s).filter(([id]) => repliesRef.current[id]?.state === 'declined')) : {},
       );
-      if (!keepDeclined) setDeclinedIds([]);
+      if (!keepDeclined) {
+        setDeclinedIds([]);
+        setRefusalUnsaved(false);
+      }
       try {
-        setResult(await apiMatch({ condition, origin_id: originId, period }));
+        const next = await apiMatch({
+          condition,
+          period,
+          ...(from ? { from_hospital_id: from } : { origin_id: originId }),
+        });
+        saveRanking(next);
+        if (gen !== generation.current) return;
+        setResult(next);
       } catch (e) {
-        setResult(null);
-        setError(e instanceof Error ? e.message : 'Could not find hospitals.');
+        if (gen !== generation.current) return;
+        const last = isUnreachable(e) ? savedRanking(condition, from) : null;
+        setResult(last?.match ?? null);
+        setSavedAt(last?.at ?? null);
+        setError(last ? null : e instanceof Error ? e.message : 'Could not find hospitals.');
       } finally {
-        setLoading(false);
+        if (gen === generation.current) setLoading(false);
       }
     },
     [],
   );
 
   const sendPrealert = useCallback(
-    async (r: Sendable, condition: Condition, originId: string, ageBand: AgeBand) => {
+    async (r: Sendable, condition: Condition, originId: string | undefined, ageBand: AgeBand) => {
       const gen = generation.current;
       setSendStates((s) => ({ ...s, [r.hospital_id]: 'sending' }));
       setReplies((rs) => {
@@ -82,6 +109,30 @@ export function useMatchFlow() {
       }
     },
     [],
+  );
+
+  // Refused on arrival: rank again from this hospital at once. The decline is recorded alongside through the
+  // normal pre-alert reply, so the hospital's record learns it. The crew never waits on that save.
+  const refuse = useCallback(
+    async (hospitalId: string, condition: Condition, originId: string, period: Period, ageBand: AgeBand) => {
+      setReplies((rs) => ({
+        ...rs,
+        [hospitalId]: { id: rs[hospitalId]?.id ?? '', sentAt: rs[hospitalId]?.sentAt ?? Date.now(), state: 'declined' },
+      }));
+      setDeclinedIds((d) => (d.includes(hospitalId) ? d : [...d, hospitalId]));
+      setRefusalUnsaved(false);
+      run(condition, originId, period, { rerank: true, fromHospitalId: hospitalId });
+      const gen = generation.current;
+      try {
+        const created = await createPrealert({ hospital_id: hospitalId, condition, age_band: ageBand, eta_min: 0 });
+        await replyPrealert(created.id, 'decline');
+      } catch (e) {
+        // A conflict means it already has an answer, so there is nothing left to record.
+        const answered = e instanceof ApiError && e.code === 'conflict';
+        if (!answered && gen === generation.current) setRefusalUnsaved(true);
+      }
+    },
+    [run],
   );
 
   const waiting = Object.values(replies).some((v) => isOpen(v.state));
@@ -118,5 +169,18 @@ export function useMatchFlow() {
 
   const replyStates: Record<string, ReplyState> = Object.fromEntries(Object.entries(replies).map(([k, v]) => [k, v.state]));
 
-  return { result, loading, error, sendStates, replyStates, declinedIds, run, sendPrealert };
+  return {
+    result,
+    loading,
+    error,
+    sendStates,
+    replyStates,
+    declinedIds,
+    fromHospitalId,
+    savedAt,
+    refusalUnsaved,
+    run,
+    refuse,
+    sendPrealert,
+  };
 }

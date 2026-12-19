@@ -8,6 +8,11 @@ Eligibility is static: a hospital is eligible when its registry PRIOR for the se
 never gates. Learning only moves `belief` and `expected_min`, so a hospital with a partial claim stays eligible
 forever and a decline just pushes it down the ranking.
 """
+import json
+from functools import lru_cache
+
+from django.conf import settings
+
 from config.api import bad_request
 from features.learning import service as learning
 from features.registry import service as registry
@@ -44,18 +49,45 @@ ADVICE_NONE = ('No listed hospital has a registry claim for this service. Call t
 
 
 def validate(data):
-    """Return (condition, origin_id, period) or raise a contract 400."""
+    """Return (condition, origin_id, period, from_hospital_id) or raise a contract 400.
+    Exactly one of origin_id and from_hospital_id says where the ambulance is."""
     fields = {}
     if data.get('condition') not in CONDITIONS:
         fields['condition'] = 'must be one of ' + ', '.join(CONDITIONS)
-    origin = data.get('origin_id')
-    if not isinstance(origin, str) or not routing.has_origin(origin):
-        fields['origin_id'] = 'unknown origin id (expected o000 to o188)'
+    origin, from_hospital = data.get('origin_id'), data.get('from_hospital_id')
+    if from_hospital is None:
+        if not isinstance(origin, str) or not routing.has_origin(origin):
+            fields['origin_id'] = 'unknown origin id (expected o000 to o188)'
+    elif origin is not None:
+        fields['from_hospital_id'] = 'send either origin_id or from_hospital_id, not both'
+    elif not isinstance(from_hospital, str) or registry.get(from_hospital) is None:
+        fields['from_hospital_id'] = 'unknown hospital id'
     if data.get('period') not in routing.periods():
         fields['period'] = 'must be one of ' + ', '.join(routing.periods())
     if fields:
         raise bad_request('Invalid match request', fields)
-    return data['condition'], origin, data['period']
+    return data['condition'], origin, data['period'], from_hospital
+
+
+@lru_cache(maxsize=1)
+def _between_hospitals():
+    """Free flow seconds from one hospital to another (hosp_to_hosp_s in the OSRM matrix)."""
+    M = json.loads((settings.BASE_DIR / 'data' / 'osrm_matrix.json').read_text(encoding='utf-8'))
+    cols = {registry.id_for_name(n): i for i, n in enumerate(M['hospitals'])}
+    return cols, M['hosp_to_hosp_s']
+
+
+def _minutes_from(origin_id, period, from_hospital_id):
+    """A function hospital_id -> (typical, slow) minutes from where the ambulance is now."""
+    if from_hospital_id is None:
+        return lambda hid: routing.minutes(origin_id, hid, period)
+    cols, seconds = _between_hospitals()
+    row = seconds[cols[from_hospital_id]]
+
+    def minutes(hid):
+        typical = row[cols[hid]] / 60.0 * routing.PERIOD_MULT[period]
+        return typical, typical * routing.SLOW_FACTOR
+    return minutes
 
 
 def availability_prior(hospital_id):
@@ -74,13 +106,17 @@ def _expected_min(typical, belief, hospital_id):
     return typical + (1.0 - pok) * (R + ALT)
 
 
-def match(condition, origin_id, period):
+def match(condition, origin_id, period, from_hospital_id=None):
+    """Rank hospitals from an origin point, or from a hospital that refused at the door (which is left out)."""
+    minutes = _minutes_from(origin_id, period, from_hospital_id)
     service = registry.SERVICE_FOR_CONDITION[condition]
     budget = BUDGET_MIN[condition]
     beliefs = learning.belief_map(service)
 
     results, excluded = [], []
     for hid in registry.hospital_ids():
+        if hid == from_hospital_id:
+            continue
         h = registry.get(hid)
         b, learned = beliefs[hid]
         prior = registry.prior(hid, service)
@@ -88,7 +124,7 @@ def match(condition, origin_id, period):
             excluded.append({'hospital_id': hid, 'name': h['name'],
                              'reason': 'No registry claim for this service (prior %.2f)' % prior})
             continue
-        typical, slow = routing.minutes(origin_id, hid, period)
+        typical, slow = minutes(hid)
         exp = _expected_min(typical, b, hid)
         results.append({
             'hospital_id': hid, 'name': h['name'], 'area': h['area'], 'owner': h['owner'],
@@ -106,7 +142,7 @@ def match(condition, origin_id, period):
     for i, r in enumerate(results, start=1):
         r['rank'] = i
 
-    clock = _clock_gate(condition, results, origin_id, period, budget)
+    clock = _clock_gate(condition, results, origin_id, period, budget, from_hospital_id)
     for r in results:   # internal sort keys must not leak into the response
         for k in ('_typical', '_slow', '_expected'):
             r.pop(k)
@@ -115,7 +151,9 @@ def match(condition, origin_id, period):
 
     return {
         'simulated': True,
-        'request': {'condition': condition, 'origin_id': origin_id, 'period': period},
+        'request': {'condition': condition,
+                    **({'origin_id': origin_id} if from_hospital_id is None else {'from_hospital_id': from_hospital_id}),
+                    'period': period},
         'budget_min': budget,
         'clock_gate': clock,
         'results': results,
@@ -123,7 +161,7 @@ def match(condition, origin_id, period):
     }
 
 
-def _clock_gate(condition, results, origin_id, period, budget):
+def _clock_gate(condition, results, origin_id, period, budget, from_hospital_id=None):
     """Fires when even the fastest eligible hospital is over the budget in the slow case.
 
     slow_min_to_nearest_capable is the minimum time_slow_min among eligible hospitals. transfer_to is rank 1
@@ -144,7 +182,7 @@ def _clock_gate(condition, results, origin_id, period, budget):
                 'slow_min_to_nearest_capable': round(min_slow, 1), 'stabilise_at': None, 'stabilise_status': 'not_needed', 'transfer_to': None,
                 'advice': ADVICE_WITHIN}
     best = results[0]
-    stab, status = _stabilise_at(origin_id, period, {r['hospital_id'] for r in results}, best['_slow'])
+    stab, status = _stabilise_at(origin_id, period, {r['hospital_id'] for r in results}, best['_slow'], from_hospital_id)
     advice = {'ok': ADVICE_STABILISE, 'nearest_er_is_capable': ADVICE_DIRECT_ER,
               'no_confirmed_er': ADVICE_NO_CONFIRMED_ER, 'too_far': ADVICE_STAB_TOO_FAR}[status]
     return {
@@ -158,15 +196,16 @@ def _clock_gate(condition, results, origin_id, period, budget):
     }
 
 
-def _stabilise_at(origin_id, period, eligible_ids, transfer_slow):
+def _stabilise_at(origin_id, period, eligible_ids, transfer_slow, from_hospital_id=None):
     """Returns (stabilise_at or None, status). Status: ok, nearest_er_is_capable, no_confirmed_er, too_far."""
-    ok = [h for h in registry.hospital_ids() if registry.prior(h, 'er') >= ER_CONFIRMED_PRIOR]
+    minutes = _minutes_from(origin_id, period, from_hospital_id)
+    ok = [h for h in registry.hospital_ids() if h != from_hospital_id and registry.prior(h, 'er') >= ER_CONFIRMED_PRIOR]
     if not ok:
         return None, 'no_confirmed_er'
-    hid = min(ok, key=lambda h: routing.minutes(origin_id, h, period)[0])
+    hid = min(ok, key=lambda h: minutes(h)[0])
     if hid in eligible_ids:
         return None, 'nearest_er_is_capable'   # the nearest confirmed emergency department can treat the case itself
-    typical = routing.minutes(origin_id, hid, period)[0]
+    typical = minutes(hid)[0]
     saved = max(0.0, transfer_slow - typical)
     if saved < MIN_SAVED_MIN and typical > transfer_slow * MIN_SAVED_SHARE:
         return None, 'too_far'

@@ -64,6 +64,8 @@ Request `{"condition":"heart_attack","origin_id":"o184","period":"peak"}` (prese
 ```
 The cut rows above are shortened for reading; the real response carries every key on every row.
 
+**From a hospital (refused at the door).** Send `from_hospital_id` instead of `origin_id`: `{"condition":"heart_attack","from_hospital_id":"kokilaben","period":"peak"}`. Exactly one of the two is required (400 otherwise, field `from_hospital_id` when both are sent or the id is unknown, `origin_id` when neither). Times come from `hosp_to_hosp_s` with the same period multiplier and slow factor. That hospital is left out of `results`, `excluded` and `stabilise_at`. `request` echoes `from_hospital_id` in place of `origin_id`. The match call records nothing. The app records the refusal through the existing pre-alert path: it creates a pre-alert for that hospital (`eta_min` 0, no `origin_id`) and replies `decline`, which moves the ledger. An earlier accept stays counted.
+
 `results` are eligible hospitals (static registry prior >= 0.5) ranked by `expected_min`, a simplified port of the simulation chooser: `expected_min = time_typical_min + (1 - pok) * (R + ALT)` with `pok = belief * availability_prior`, R = 4 (reply wait), ALT = 12, so the penalty weight is 16. `availability_prior` is internal and not in the response: 0.80 for private hospitals (`owner` = Private, for example fortis, lilavati, hinduja, kokilaben), 0.45 for municipal with `mcgm_beds` >= 1000, 0.65 for other municipal. `belief` is the registry prior moved by the ledger. `excluded` lists hospitals gated out by prior, with the reason (prior, never learned belief). If the gate fires, `results` still lists the capable hospitals and the clock gate block carries the advice.
 
 Clock gate rules:
