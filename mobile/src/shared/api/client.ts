@@ -83,6 +83,13 @@ const live = {
     request<{ prealerts: Prealert[] }>(
       `/prealerts?hospital=${encodeURIComponent(hospital)}${status ? `&status=${status}` : ''}`,
     ),
+  // The backend has no single-prealert read; look it up in the hospital's list (GET /prealerts?hospital=).
+  getPrealert: async (hospital: string, id: string): Promise<Prealert> => {
+    const res = await request<{ prealerts: Prealert[] }>(`/prealerts?hospital=${encodeURIComponent(hospital)}`);
+    const found = res.prealerts.find((p) => p.id === id);
+    if (!found) throw new ApiError('not_found', 'Pre-alert not found', 404);
+    return found;
+  },
   replyPrealert: (id: string, decision: Decision) =>
     request<ReplyResponse>(`/prealerts/${encodeURIComponent(id)}/reply`, { method: 'POST', body: { decision } }),
   getLedger: () => request<LedgerResponse>('/ledger'),
@@ -99,6 +106,7 @@ export const getOrigins = impl.getOrigins;
 export const match = impl.match;
 export const createPrealert = impl.createPrealert;
 export const listPrealerts = impl.listPrealerts;
+export const getPrealert = impl.getPrealert;
 export const replyPrealert = impl.replyPrealert;
 export const getLedger = impl.getLedger;
 export const resetLedger = impl.resetLedger;

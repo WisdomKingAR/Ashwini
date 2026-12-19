@@ -18,11 +18,15 @@ GATE_PRIOR = 0.5    # sim policy B1: candidates are hospitals with registry prio
 # Ranking constants, from the simulation reference (c = eta + (1 - pok) * (R + ALT), pok = belief * availability).
 R = 4.0             # sim BASE["R"] (line 48): minutes until a hospital replies to a pre-alert
 ALT = 12.0          # sim BASE["ALT"] (line 50): planning estimate of extra minutes after a failed first choice
-PRIVATE_IDS = ('fortis', 'lilavati', 'hinduja')   # sim PRIVATE (line 32)
 AVAIL_PRIVATE = 0.80        # sim avail_prior (lines 33 to 35): private hospitals
 AVAIL_BIG_MUNICIPAL = 0.45  # municipal with mcgm_beds >= 1000
 AVAIL_OTHER_MUNICIPAL = 0.65
 BIG_MUNICIPAL_BEDS = 1000
+
+# Stabilise-first safety rules (edge cases found in the 19 Dec stress test).
+ER_CONFIRMED_PRIOR = 0.80   # an ER counts as confirmed only with stated or partial evidence (not 'not found')
+MIN_SAVED_MIN = 15.0        # stabilising must save at least this many minutes before transfer ...
+MIN_SAVED_SHARE = 1 / 3     # ... or the ER must be within this share of the transfer time
 
 # ILLUSTRATIVE budgets in minutes, pending a clinician. Not medical guidance.
 BUDGET_MIN = {'heart_attack': 45, 'stroke': 45, 'injury': 30, 'other': 30}
@@ -34,6 +38,8 @@ ADVICE_STABILISE = ('Stabilise first at the nearest emergency department, send a
                     'Dispatcher decides. ' + CAVEAT)
 ADVICE_DIRECT_ER = 'Go direct. The nearest emergency department can also treat this case. ' + CAVEAT
 ADVICE_WITHIN = 'Go directly to the top ranked hospital and send a pre-alert. Dispatcher decides. ' + CAVEAT
+ADVICE_NO_CONFIRMED_ER = ('Go direct and call the dispatcher. No emergency department with confirmed evidence is close enough to stabilise first. ' + CAVEAT)
+ADVICE_STAB_TOO_FAR = ('Go direct and call the dispatcher. The nearest confirmed emergency department saves too little time to stabilise first. ' + CAVEAT)
 ADVICE_NONE = ('No listed hospital has a registry claim for this service. Call the dispatcher. ' + CAVEAT)
 
 
@@ -54,9 +60,10 @@ def validate(data):
 
 def availability_prior(hospital_id):
     """Chance the hospital can take a new case right now (sim avail_prior). Internal, never in the API response."""
-    if hospital_id in PRIVATE_IDS:
+    h = registry.get(hospital_id)
+    if h['owner'] == 'Private':   # sim PRIVATE: owner column of registry.csv
         return AVAIL_PRIVATE
-    return AVAIL_BIG_MUNICIPAL if registry.get(hospital_id)['mcgm_beds'] >= BIG_MUNICIPAL_BEDS else AVAIL_OTHER_MUNICIPAL
+    return AVAIL_BIG_MUNICIPAL if h['mcgm_beds'] >= BIG_MUNICIPAL_BEDS else AVAIL_OTHER_MUNICIPAL
 
 
 def _expected_min(typical, belief, hospital_id):
@@ -124,39 +131,46 @@ def _clock_gate(condition, results, origin_id, period, budget):
     hospital is NOT itself eligible for the condition; otherwise null and the advice says go direct."""
     if not results:
         return {'fires': True, 'reason': 'No hospital in the registry passes the capability gate for this condition',
-                'slow_min_to_nearest_capable': None, 'stabilise_at': None, 'transfer_to': None,
+                'slow_min_to_nearest_capable': None, 'stabilise_at': None, 'stabilise_status': 'none', 'transfer_to': None,
                 'advice': ADVICE_NONE}
     min_slow = min(r['_slow'] for r in results)
     if condition == 'other':
         return {'fires': False, 'reason': 'No clock gate for general emergencies.',
-                'slow_min_to_nearest_capable': round(min_slow, 1), 'stabilise_at': None, 'transfer_to': None,
+                'slow_min_to_nearest_capable': round(min_slow, 1), 'stabilise_at': None, 'stabilise_status': 'not_needed', 'transfer_to': None,
                 'advice': ADVICE_WITHIN}
     if min_slow <= budget:
         return {'fires': False,
                 'reason': 'Nearest capable hospital is about %d min away in the slow case, within the %d min budget' % (round(min_slow), budget),
-                'slow_min_to_nearest_capable': round(min_slow, 1), 'stabilise_at': None, 'transfer_to': None,
+                'slow_min_to_nearest_capable': round(min_slow, 1), 'stabilise_at': None, 'stabilise_status': 'not_needed', 'transfer_to': None,
                 'advice': ADVICE_WITHIN}
     best = results[0]
-    stab = _stabilise_at(origin_id, period, {r['hospital_id'] for r in results}, best['_slow'])
+    stab, status = _stabilise_at(origin_id, period, {r['hospital_id'] for r in results}, best['_slow'])
+    advice = {'ok': ADVICE_STABILISE, 'nearest_er_is_capable': ADVICE_DIRECT_ER,
+              'no_confirmed_er': ADVICE_NO_CONFIRMED_ER, 'too_far': ADVICE_STAB_TOO_FAR}[status]
     return {
         'fires': True,
         'reason': 'Nearest capable hospital is about %d min away in the slow case, over the %d min budget' % (round(min_slow), budget),
         'slow_min_to_nearest_capable': round(min_slow, 1),
         'stabilise_at': stab,
+        'stabilise_status': status,
         'transfer_to': {'hospital_id': best['hospital_id'], 'name': best['name']},
-        'advice': ADVICE_STABILISE if stab else ADVICE_DIRECT_ER,
+        'advice': advice,
     }
 
 
 def _stabilise_at(origin_id, period, eligible_ids, transfer_slow):
-    ok = [h for h in registry.hospital_ids() if registry.prior(h, 'er') >= GATE_PRIOR]
+    """Returns (stabilise_at or None, status). Status: ok, nearest_er_is_capable, no_confirmed_er, too_far."""
+    ok = [h for h in registry.hospital_ids() if registry.prior(h, 'er') >= ER_CONFIRMED_PRIOR]
     if not ok:
-        return None
+        return None, 'no_confirmed_er'
     hid = min(ok, key=lambda h: routing.minutes(origin_id, h, period)[0])
     if hid in eligible_ids:
-        return None   # the nearest emergency department can treat the case itself
+        return None, 'nearest_er_is_capable'   # the nearest confirmed emergency department can treat the case itself
     typical = routing.minutes(origin_id, hid, period)[0]
+    saved = max(0.0, transfer_slow - typical)
+    if saved < MIN_SAVED_MIN and typical > transfer_slow * MIN_SAVED_SHARE:
+        return None, 'too_far'
     return {'hospital_id': hid, 'name': registry.name(hid),
             'time_typical_min': round(typical, 1),
             'emergency_evidence': registry.evidence(hid, 'er'),
-            'time_saved_min': round(max(0.0, transfer_slow - typical), 1)}
+            'time_saved_min': round(saved, 1)}, 'ok'

@@ -3,15 +3,18 @@ import { View } from 'react-native';
 import { Badge, Button, Card, EvidenceMark, Text } from '@/shared/ui';
 import { useTheme } from '@/shared/theme';
 import type { MatchResult } from '@/shared/api';
-import type { SendState } from '../types';
+import type { ReplyState, SendState } from '../types';
+import { ReplyStatus } from './ReplyStatus';
 
 type Props = {
   result: MatchResult;
   sendState?: SendState;
+  replyState?: ReplyState;
   onSend: () => void;
+  onRerank?: () => void;
 };
 
-export function ResultCard({ result, sendState, onSend }: Props) {
+export function ResultCard({ result, sendState, replyState, onSend, onRerank }: Props) {
   const { space } = useTheme();
   const range = `${Math.round(result.time_typical_min)} to ${Math.round(result.time_slow_min)} min`;
   return (
@@ -36,7 +39,9 @@ export function ResultCard({ result, sendState, onSend }: Props) {
         <Text variant="caption" tone="muted">
           {`Typical to slow road time. Registry belief ${result.belief.toFixed(2)}.`}
         </Text>
-        {sendState === 'sent' ? (
+        {replyState ? (
+          <ReplyStatus state={replyState} onRerank={onRerank} onResend={onSend} />
+        ) : sendState === 'sent' ? (
           <Badge label="Pre-alert sent" tone="ready" icon="check" />
         ) : (
           <Button

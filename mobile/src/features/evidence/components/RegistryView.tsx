@@ -29,7 +29,7 @@ export function RegistryView({ hospitals, offline }: { hospitals: Hospital[]; of
         <Card key={h.id}>
           <View style={{ gap: space['2'] }}>
             <Text variant="heading">{h.name}</Text>
-            <Text variant="caption" tone="muted">{`${h.area}, ${h.owner}, ${h.mcgm_beds} beds (MCGM register)`}</Text>
+            <Text variant="caption" tone="muted">{`${h.area}, ${h.owner}, ${h.mcgm_beds > 0 ? h.mcgm_beds + ' beds (MCGM register)' : 'beds not in the MCGM register'}`}</Text>
             {ORDER.map((s) => (
               <View key={s} style={{ gap: space['1'] }}>
                 <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>

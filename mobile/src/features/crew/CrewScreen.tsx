@@ -43,6 +43,13 @@ export function CrewScreen() {
   }
 
   const match = flow.result;
+  const rerank = () => originId && flow.run(condition, originId, period, { rerank: true });
+  const declinedCount = flow.declinedIds.length;
+  const allDeclined =
+    match !== null &&
+    declinedCount > 0 &&
+    (match.results.length === 0 || match.results.every((r) => flow.replyStates[r.hospital_id] === 'declined'));
+  const er = match?.clock_gate.stabilise_status === 'ok' ? match.clock_gate.stabilise_at : null;
   return (
     <Screen scroll>
       <View style={{ gap: space['2'] }}>
@@ -102,17 +109,33 @@ export function CrewScreen() {
         {flow.error ? <ErrorState message={flow.error} onRetry={() => originId && flow.run(condition, originId, period)} /> : null}
         {match && !flow.loading ? (
           <>
-            <ClockGateBanner match={match} />
+            <ClockGateBanner
+              match={match}
+              sendState={er ? flow.sendStates[er.hospital_id] : undefined}
+              replyState={er ? flow.replyStates[er.hospital_id] : undefined}
+              onPrealertStabilise={() =>
+                er && originId && flow.sendPrealert(er, match.request.condition, originId, ageBand)
+              }
+              onRerank={rerank}
+            />
             <ChipRow>
               <Chip label="List" icon="list" selected={mode === 'list'} onPress={() => setMode('list')} />
               <Chip label="Map" icon="map" selected={mode === 'map'} onPress={() => setMode('map')} />
             </ChipRow>
-            {match.results.length === 0 ? (
+            {declinedCount > 0 ? (
+              <Text variant="caption" tone="muted">
+                {`${declinedCount} ${declinedCount === 1 ? 'hospital' : 'hospitals'} declined so far`}
+              </Text>
+            ) : null}
+            {allDeclined ? (
+              <EmptyState title="No hospital accepted" body="Call the dispatcher." />
+            ) : null}
+            {match.results.length === 0 && declinedCount === 0 ? (
               <EmptyState
                 title="No listed hospital can take this case"
                 body="No listed hospital has a registry claim for this service. Call the dispatcher."
               />
-            ) : mode === 'map' && selectedOrigin ? (
+            ) : match.results.length === 0 ? null : mode === 'map' && selectedOrigin ? (
               <MapView hospitals={hospitals} origin={selectedOrigin} results={match.results} />
             ) : (
               match.results.map((r) => (
@@ -120,6 +143,8 @@ export function CrewScreen() {
                   key={r.hospital_id}
                   result={r}
                   sendState={flow.sendStates[r.hospital_id]}
+                  replyState={flow.replyStates[r.hospital_id]}
+                  onRerank={rerank}
                   onSend={() => originId && flow.sendPrealert(r, match.request.condition, originId, ageBand)}
                 />
               ))

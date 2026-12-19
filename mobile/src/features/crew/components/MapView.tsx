@@ -117,7 +117,7 @@ export function MapView({ hospitals, origin, results }: Props) {
         viewBox={`0 0 ${W} ${H}`}
         width={W}
         height={H}
-        accessibilityLabel="Schematic map of the incident and ten hospitals. Hospitals that can take the case are numbered by rank."
+        accessibilityLabel="Schematic map of the incident and the hospitals in the registry. Hospitals that can take the case are numbered by rank."
       >
         {[0.25, 0.5, 0.75].map((f) => (
           <G key={f}>

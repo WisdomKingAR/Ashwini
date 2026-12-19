@@ -1,4 +1,5 @@
 import json
+from collections import Counter
 
 from django.test import TestCase
 
@@ -30,7 +31,7 @@ class CapabilityGateTests(TestCase):
 
     def test_other_condition_uses_er_and_everyone_passes(self):
         body = match(self.client, 'other').json()
-        self.assertEqual(len(body['results']), 10)
+        self.assertEqual(len(body['results']), 21)
         self.assertEqual(body['excluded'], [])
 
 
@@ -40,19 +41,21 @@ class WorkedExampleTests(TestCase):
     def test_slide_six(self):
         body = match(self.client).json()
         first = body['results'][0]
-        self.assertEqual((first['rank'], first['hospital_id']), (1, 'lilavati'))
-        self.assertAlmostEqual(first['time_typical_min'], 53.8, delta=0.2)      # 24.4 free flow x 2.2
-        self.assertAlmostEqual(first['time_slow_min'], 72.6, delta=0.2)
+        self.assertEqual((first['rank'], first['hospital_id']), (1, 'kokilaben'))
+        self.assertAlmostEqual(first['time_typical_min'], 34.5, delta=0.2)      # free flow x 2.2
+        self.assertAlmostEqual(first['time_slow_min'], 46.6, delta=0.2)         # x 1.35, just over the 45 min budget
         self.assertIs(first['within_budget'], False)
         self.assertEqual(body['budget_min'], 45)
         gate = body['clock_gate']
         self.assertIs(gate['fires'], True)
         self.assertGreater(gate['slow_min_to_nearest_capable'], 45)
-        self.assertEqual(gate['stabilise_at']['hospital_id'], 'bhagwati')
-        self.assertAlmostEqual(gate['stabilise_at']['time_typical_min'], 6.4, delta=0.2)
-        self.assertEqual(gate['stabilise_at']['emergency_evidence'], 'not_found')
-        self.assertAlmostEqual(gate['stabilise_at']['time_saved_min'], 72.6 - 6.4, delta=0.3)
-        self.assertEqual(gate['transfer_to'], {'hospital_id': 'lilavati', 'name': 'Lilavati'})
+        self.assertEqual(gate['stabilise_status'], 'ok')
+        # Bhagwati (ER not found, prior 0.60) is closer but no longer counts: stabilise_at must be a confirmed ER
+        self.assertEqual(gate['stabilise_at']['hospital_id'], 'shatabdi')
+        self.assertAlmostEqual(gate['stabilise_at']['time_typical_min'], 9.2, delta=0.2)
+        self.assertEqual(gate['stabilise_at']['emergency_evidence'], 'partial')
+        self.assertAlmostEqual(gate['stabilise_at']['time_saved_min'], 46.6 - 9.2, delta=0.3)
+        self.assertEqual(gate['transfer_to'], {'hospital_id': 'kokilaben', 'name': 'Kokilaben'})
 
     def test_ranking_uses_availability_weighted_penalty(self):
         body = match(self.client).json()
@@ -63,7 +66,7 @@ class WorkedExampleTests(TestCase):
         self.assertEqual(mins, sorted(mins))
 
     def test_availability_prior_matches_sim(self):
-        self.assertEqual([matching.availability_prior(h) for h in ('fortis', 'lilavati', 'hinduja')], [.8, .8, .8])
+        self.assertEqual([matching.availability_prior(h) for h in ('fortis', 'lilavati', 'hinduja', 'kokilaben')], [.8, .8, .8, .8])
         self.assertEqual(matching.availability_prior('kem'), .45)      # municipal, 2250 beds
         self.assertEqual(matching.availability_prior('jj'), .45)       # municipal, 1352 beds
         self.assertEqual(matching.availability_prior('bhagwati'), .65) # municipal, 500 beds
@@ -98,7 +101,7 @@ class LearningMovesRankingTests(TestCase):
         body, after = self.lilavati()
         self.assertIsNotNone(after)
         self.assertLess(after['belief'], 0.2)
-        self.assertEqual(len(body['results']), 3)
+        self.assertEqual(len(body['results']), 13)   # heart attack: 13 of 21 pass the cath gate, a decline removes none
         self.assertEqual(body['clock_gate']['transfer_to']['hospital_id'], body['results'][0]['hospital_id'])
 
     def test_accept_raises_belief_and_lowers_expected_min(self):
@@ -119,13 +122,15 @@ class LearningMovesRankingTests(TestCase):
 
 
 class ClockGateTests(TestCase):
-    def test_nearest_er_capable_gives_null_stabilise(self):
+    def test_injury_o039_fires_and_stabilises_at_confirmed_er(self):
         body = match(self.client, 'injury', 'o039', 'peak').json()
         gate = body['clock_gate']
         self.assertIs(gate['fires'], True)    # min slow 31.9 > 30
-        self.assertIsNone(gate['stabilise_at'])
-        self.assertIsNotNone(gate['transfer_to'])
-        self.assertTrue(gate['advice'].startswith('Go direct. The nearest emergency department can also treat this case.'))
+        self.assertEqual(gate['stabilise_status'], 'ok')
+        self.assertEqual(gate['stabilise_at']['hospital_id'], 'zen')
+        self.assertEqual(gate['stabilise_at']['emergency_evidence'], 'stated')
+        self.assertEqual(gate['transfer_to']['hospital_id'], 'hinduja')
+        self.assertTrue(gate['advice'].startswith('Stabilise first'))
         self.assertIn('illustrative', gate['advice'])
 
     def test_fires_on_minimum_slow_time_not_rank_one(self):
@@ -140,17 +145,34 @@ class ClockGateTests(TestCase):
         self.assertEqual(body['clock_gate']['slow_min_to_nearest_capable'], min(slows))
         self.assertIs(body['clock_gate']['fires'], False)
 
-    def test_heart_attack_o133_fires_only_by_a_hair(self):
-        # Lilavati slow time is 45.045 min, the only capable hospital near; nothing is within the 45 min budget.
+    def test_heart_attack_o133_no_longer_fires(self):
+        # With 21 hospitals Kokilaben is 8.7 min away in the slow case, so the old 45.045 min hair case is gone.
         body = match(self.client, 'heart_attack', 'o133', 'peak').json()
-        self.assertEqual(body['clock_gate']['slow_min_to_nearest_capable'], 45.0)
-        self.assertIs(body['clock_gate']['fires'], True)
-        self.assertEqual(body['clock_gate']['stabilise_at']['hospital_id'], 'cooper')
+        self.assertEqual(body['clock_gate']['slow_min_to_nearest_capable'], 8.7)
+        self.assertIs(body['clock_gate']['fires'], False)
+        self.assertEqual(body['clock_gate']['stabilise_status'], 'not_needed')
+
+    def test_gate_fires_only_when_min_slow_exceeds_budget(self):
+        def results(*slows):
+            return [{'hospital_id': 'kokilaben', 'name': 'Kokilaben', '_slow': s, '_typical': s / 1.35} for s in slows]
+        for slows, fires in (((45.0, 60.0), False), ((45.1, 60.0), True), ((70.0, 44.9), False)):
+            gate = matching._clock_gate('heart_attack', results(*slows), 'o177', 'peak', 45)
+            self.assertIs(gate['fires'], fires, slows)
+            self.assertEqual(gate['stabilise_status'] == 'not_needed', not fires)
+        # the budget is per condition: 31 min slow fires for injury (30) but not for stroke (45)
+        self.assertIs(matching._clock_gate('injury', results(31.0), 'o177', 'peak', 30)['fires'], True)
+        self.assertIs(matching._clock_gate('stroke', results(31.0), 'o177', 'peak', 45)['fires'], False)
+
+    def test_real_data_statuses_for_known_origins(self):
+        self.assertEqual(match(self.client, 'heart_attack', 'o177', 'peak').json()['clock_gate']['stabilise_status'], 'ok')
+        self.assertEqual(match(self.client, 'heart_attack', 'o133', 'peak').json()['clock_gate']['stabilise_status'], 'not_needed')
+        self.assertEqual(match(self.client, 'other', 'o177', 'peak').json()['clock_gate']['stabilise_status'], 'not_needed')
 
     def test_other_never_fires(self):
-        for origin in ('o177', 'o039', 'o133'):
+        for origin in ('o177', 'o039', 'o133', 'o184', 'o165'):
             gate = match(self.client, 'other', origin, 'peak').json()['clock_gate']
             self.assertIs(gate['fires'], False)
+            self.assertEqual(gate['stabilise_status'], 'not_needed')
             self.assertEqual(gate['reason'], 'No clock gate for general emergencies.')
             self.assertIsNone(gate['stabilise_at'])
             self.assertIsNone(gate['transfer_to'])
@@ -160,14 +182,90 @@ class ClockGateTests(TestCase):
         with mock.patch.object(registry, 'PRIOR_SPECIALIST', zero):
             body = match(self.client).json()
         self.assertEqual(body['results'], [])
-        self.assertEqual(len(body['excluded']), 10)
+        self.assertEqual(len(body['excluded']), 21)
         gate = body['clock_gate']
         self.assertIs(gate['fires'], True)
+        self.assertEqual(gate['stabilise_status'], 'none')
         self.assertIsNone(gate['transfer_to'])
         self.assertIsNone(gate['slow_min_to_nearest_capable'])
         self.assertIsNone(gate['stabilise_at'])
         self.assertIn('No listed hospital has a registry claim', gate['advice'])
         self.assertIn('dispatcher', gate['advice'])
+
+
+def _fake_prior(confirmed_er):
+    """registry.prior stand in: only the given hospital ids have a confirmed ER (stated); every other ER is 'not found'."""
+    real = registry.prior
+
+    def prior(hid, service):
+        if service == 'er':
+            return 0.95 if hid in confirmed_er else 0.60
+        return real(hid, service)
+    return prior
+
+
+class StabiliseRulesTests(TestCase):
+    """Unit tests for _stabilise_at with a patched registry prior and patched road minutes (typical, slow)."""
+
+    def run_rule(self, confirmed, minutes_by_id, eligible, transfer_slow):
+        mins = lambda origin, hid, period: (minutes_by_id[hid], minutes_by_id[hid] * 1.35)
+        with mock.patch.object(registry, 'prior', _fake_prior(confirmed)), mock.patch.object(routing, 'minutes', mins):
+            return matching._stabilise_at('o000', 'peak', set(eligible), transfer_slow)
+
+    def all_far(self, **kw):
+        base = {h: 90.0 for h in registry.hospital_ids()}
+        base.update(kw)
+        return base
+
+    def test_ok_saves_at_least_15_minutes(self):
+        stab, status = self.run_rule({'zen'}, self.all_far(zen=10.0), {'kokilaben'}, 40.0)
+        self.assertEqual(status, 'ok')
+        self.assertEqual((stab['hospital_id'], stab['time_typical_min'], stab['time_saved_min']), ('zen', 10.0, 30.0))
+        self.assertEqual(stab['emergency_evidence'], registry.evidence('zen', 'er'))
+
+    def test_ok_when_er_is_within_a_third_of_transfer_time_even_if_saving_is_small(self):
+        stab, status = self.run_rule({'zen'}, self.all_far(zen=6.0), {'kokilaben'}, 20.0)   # saves 14 < 15 but 6 <= 20/3
+        self.assertEqual(status, 'ok')
+        self.assertEqual(stab['time_saved_min'], 14.0)
+
+    def test_too_far_when_saving_is_small_and_er_not_close(self):
+        stab, status = self.run_rule({'zen'}, self.all_far(zen=30.0), {'kokilaben'}, 40.0)   # saves 10, 30 > 40/3
+        self.assertEqual((stab, status), (None, 'too_far'))
+        stab, status = self.run_rule({'zen'}, self.all_far(zen=10.0), {'kokilaben'}, 20.0)   # saves 10, 10 > 20/3
+        self.assertEqual((stab, status), (None, 'too_far'))
+
+    def test_too_far_when_er_is_farther_than_transfer(self):
+        stab, status = self.run_rule({'zen'}, self.all_far(zen=50.0), {'kokilaben'}, 40.0)   # saving would be negative, clamped to 0
+        self.assertEqual((stab, status), (None, 'too_far'))
+
+    def test_no_confirmed_er(self):
+        self.assertEqual(self.run_rule(set(), self.all_far(zen=1.0), {'kokilaben'}, 60.0), (None, 'no_confirmed_er'))
+
+    def test_unconfirmed_er_is_skipped_even_when_nearer(self):
+        # bhagwati has the nearest road time but its ER is only 'not found'; the confirmed one farther away is used
+        stab, status = self.run_rule({'zen'}, self.all_far(bhagwati=2.0, zen=12.0), {'kokilaben'}, 50.0)
+        self.assertEqual((status, stab['hospital_id']), ('ok', 'zen'))
+
+    def test_nearest_confirmed_er_is_capable_gives_direct(self):
+        stab, status = self.run_rule({'kokilaben', 'zen'}, self.all_far(kokilaben=8.0, zen=12.0), {'kokilaben'}, 50.0)
+        self.assertEqual((stab, status), (None, 'nearest_er_is_capable'))
+
+    def test_clock_gate_advice_per_status(self):
+        for status, advice in (('no_confirmed_er', matching.ADVICE_NO_CONFIRMED_ER), ('too_far', matching.ADVICE_STAB_TOO_FAR),
+                               ('nearest_er_is_capable', matching.ADVICE_DIRECT_ER)):
+            with mock.patch.object(matching, '_stabilise_at', return_value=(None, status)):
+                gate = matching.match('heart_attack', SHIMPOLI, 'peak')['clock_gate']
+            self.assertIs(gate['fires'], True)
+            self.assertEqual((gate['stabilise_status'], gate['stabilise_at'], gate['advice']), (status, None, advice))
+            self.assertIn('illustrative', gate['advice'])
+        self.assertIn('Go direct', matching.ADVICE_NO_CONFIRMED_ER)
+        self.assertIn('Go direct', matching.ADVICE_STAB_TOO_FAR)
+
+    def test_match_with_no_confirmed_er_in_registry(self):
+        with mock.patch.object(registry, 'prior', _fake_prior(set())):
+            gate = matching.match('heart_attack', SHIMPOLI, 'peak')['clock_gate']
+        self.assertEqual((gate['fires'], gate['stabilise_status'], gate['stabilise_at']), (True, 'no_confirmed_er', None))
+        self.assertEqual(gate['advice'], matching.ADVICE_NO_CONFIRMED_ER)
 
     def test_time_saved_never_negative(self):
         for origin in ('o177', 'o133', 'o039', 'o000'):
@@ -176,20 +274,38 @@ class ClockGateTests(TestCase):
                 self.assertGreaterEqual(gate['stabilise_at']['time_saved_min'], 0)
 
 
+STATUSES = {'ok', 'nearest_er_is_capable', 'no_confirmed_er', 'too_far', 'not_needed', 'none'}
+
+
 class BruteForceTests(TestCase):
     def test_every_origin_condition_period_returns_contract_keys(self):
         top = {'simulated', 'request', 'budget_min', 'clock_gate', 'results', 'excluded'}
-        gate_keys = {'fires', 'reason', 'slow_min_to_nearest_capable', 'stabilise_at', 'transfer_to', 'advice'}
-        n = 0
+        gate_keys = {'fires', 'reason', 'slow_min_to_nearest_capable', 'stabilise_at', 'stabilise_status', 'transfer_to', 'advice'}
+        fires, status, n = Counter(), Counter(), 0
         for o in routing.origins():
             for c in matching.CONDITIONS:
                 for p in routing.periods():
                     body = matching.match(c, o['id'], p)
                     self.assertEqual(set(body), top)
-                    self.assertEqual(set(body['clock_gate']), gate_keys)
-                    self.assertEqual(len(body['results']) + len(body['excluded']), 10)
+                    gate = body['clock_gate']
+                    self.assertEqual(set(gate), gate_keys)
+                    self.assertEqual(len(body['results']) + len(body['excluded']), 21)
+                    self.assertIn(gate['stabilise_status'], STATUSES)
+                    # status and fires agree
+                    self.assertEqual(gate['stabilise_status'] == 'not_needed', not gate['fires'])
+                    self.assertEqual(gate['stabilise_at'] is not None, gate['stabilise_status'] == 'ok')
+                    if c == 'other':
+                        self.assertIs(gate['fires'], False)
+                    elif body['results']:
+                        slows = [r['time_slow_min'] for r in body['results']]
+                        if abs(min(slows) - body['budget_min']) > 0.06:   # skip rounding hairs
+                            self.assertEqual(gate['fires'], min(slows) > body['budget_min'], (o['id'], c, p))
+                    fires[(c, p, gate['fires'])] += 1
+                    status[(c, gate['stabilise_status'])] += 1
                     n += 1
         self.assertEqual(n, 189 * 4 * 3)
+        print('\nGATE FIRES (condition, period, fires): %s' % sorted(fires.items()))
+        print('STABILISE STATUS (condition, status): %s' % sorted(status.items()))
 
 
 class ContractShapeTests(TestCase):
@@ -197,7 +313,7 @@ class ContractShapeTests(TestCase):
         body = match(self.client).json()
         self.assertEqual(set(body), {'simulated', 'request', 'budget_min', 'clock_gate', 'results', 'excluded'})
         self.assertEqual(body['request'], {'condition': 'heart_attack', 'origin_id': SHIMPOLI, 'period': 'peak'})
-        self.assertEqual(set(body['clock_gate']), {'fires', 'reason', 'slow_min_to_nearest_capable', 'stabilise_at', 'transfer_to', 'advice'})
+        self.assertEqual(set(body['clock_gate']), {'fires', 'reason', 'slow_min_to_nearest_capable', 'stabilise_at', 'stabilise_status', 'transfer_to', 'advice'})
         self.assertEqual(set(body['clock_gate']['stabilise_at']), {'hospital_id', 'name', 'time_typical_min', 'emergency_evidence', 'time_saved_min'})
         r = body['results'][0]
         types = dict(rank=int, hospital_id=str, name=str, area=str, owner=str, eligible=bool, gate_reason=str, evidence=str,

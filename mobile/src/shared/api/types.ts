@@ -72,6 +72,7 @@ export interface ClockGate {
     emergency_evidence: Evidence;
     time_saved_min?: number | null;
   } | null;
+  stabilise_status: 'ok' | 'nearest_er_is_capable' | 'no_confirmed_er' | 'too_far' | 'not_needed' | 'none';
   transfer_to: { hospital_id: string; name: string } | null;
   advice: string;
 }

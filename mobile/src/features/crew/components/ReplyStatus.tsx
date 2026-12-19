@@ -1,0 +1,36 @@
+import React from 'react';
+import { View } from 'react-native';
+import { Badge, Button, Text } from '@/shared/ui';
+import { useTheme } from '@/shared/theme';
+import type { ReplyState } from '../types';
+
+type Props = {
+  state: ReplyState;
+  onRerank?: () => void;
+  onResend?: () => void;
+};
+
+export function ReplyStatus({ state, onRerank, onResend }: Props) {
+  const { space } = useTheme();
+  return (
+    <View style={{ gap: space['2'] }}>
+      {state === 'waiting' ? <Badge label="Waiting for reply" tone="caution" icon="clock" /> : null}
+      {state === 'accepted' ? <Badge label="Accepted" tone="ready" icon="check" /> : null}
+      {state === 'declined' ? (
+        <>
+          <Badge label="Declined" tone="alert" icon="cross" />
+          {onRerank ? <Button label="Re-rank" icon="refresh" variant="secondary" onPress={onRerank} fullWidth /> : null}
+        </>
+      ) : null}
+      {state === 'no_reply' ? (
+        <>
+          <Badge label="No reply" tone="caution" icon="alert" />
+          <Text variant="caption" tone="caution">
+            No reply. Go to the best hospital and send the pre-alert again when signal returns
+          </Text>
+          {onResend ? <Button label="Send again" icon="bell" variant="secondary" onPress={onResend} fullWidth /> : null}
+        </>
+      ) : null}
+    </View>
+  );
+}

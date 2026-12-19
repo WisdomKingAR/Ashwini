@@ -11,22 +11,16 @@ out.mkdir(parents=True, exist_ok=True)
 
 matrix = json.load(open(data / "osrm_matrix.json", encoding="utf-8"))
 names = matrix["hospitals"]
-ids = ["jj", "kem", "sion", "cooper", "hbt", "bhagwati", "rajawadi", "fortis", "lilavati", "hinduja"]
 xy = dict(zip(names, matrix["hosp_xy"]))
-
-# Evidence table copied from SYM in backend/data/sim/ashwini_sim_reference.py
-SYM = {
-    "JJ Hospital": "PPNP", "KEM Hospital": "PNPY", "Lokmanya Tilak (Sion)": "PPNP",
-    "Dr R N Cooper": "YYNP", "HBT Trauma Care": "NPNN", "Bhagwati Hospital": "NNNN",
-    "Rajawadi": "PPNN", "Fortis Mulund": "YPPP", "Lilavati": "YYPP", "Hinduja": "YYNP",
-}  # order: er, trauma, cath, neuro
+rows = list(csv.DictReader(open(data / "registry.csv", encoding="utf-8")))
+by_name = {r["hospital"]: r for r in rows}
+ids = [by_name[n]["slug"] for n in names]                 # matrix order = registry order, slug from registry.csv
+SYM = {r["hospital"]: r["sym"] for r in rows}             # er, trauma, cath, neuro: Y stated, P partial, N not found
 EV = {"Y": ("stated", "\u25cf"), "P": ("partial", "\u25d0"), "N": ("not_found", "\u25cb")}
 COLS = ["er", "trauma", "cath", "neuro"]
 CSV_COL = {"er": "emergency_24x7", "trauma": "trauma", "cath": "cath_lab", "neuro": "neurosurgery"}
 
 hospitals = []
-rows = list(csv.DictReader(open(data / "registry.csv", encoding="utf-8")))
-by_name = {r["hospital"]: r for r in rows}
 for hid, name in zip(ids, names):
     r = by_name[name]
     services = {}
@@ -60,7 +54,7 @@ assumptions = [
     "Incident points are health post locations, used as a proxy for where people live",
 ]
 json.dump({"simulated": True, "label": "Simulated results, not a prediction", "policies": policies,
-           "learning_curve": curve, "edge": edge, "assumptions": assumptions},
+           "learning_curve": curve, "hospital_count": len(hospitals), "edge": edge, "assumptions": assumptions},
           open(out / "simulation.json", "w", encoding="utf-8"), indent=1)
 
 # Origins with travel times (minutes, free flow) for the offline mock
@@ -68,6 +62,7 @@ origins = [{"id": "o%03d" % i, "lat": o[0], "lon": o[1], "label": None} for i, o
 def nearest(lat, lon):
     return min(range(len(origins)), key=lambda i: (origins[i]["lat"] - lat) ** 2 + (origins[i]["lon"] - lon) ** 2)
 presets = [
+    {"id": "dahisar", "label": "Dahisar East", "origin_id": origins[nearest(19.25, 72.86)]["id"], "note": "far hospital example"},
     {"id": "shimpoli", "label": "Shimpoli, Borivali", "origin_id": origins[nearest(19.23, 72.85)]["id"], "note": "far hospital example"},
     {"id": "dadar", "label": "Dadar, central", "origin_id": origins[nearest(19.018, 72.843)]["id"], "note": "central example"},
     {"id": "ghatkopar", "label": "Ghatkopar, eastern suburbs", "origin_id": origins[nearest(19.086, 72.909)]["id"], "note": "eastern suburbs example"},

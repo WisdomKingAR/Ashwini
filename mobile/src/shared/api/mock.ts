@@ -13,6 +13,7 @@ import type {
   LedgerResponse,
   MatchRequest,
   MatchResponse,
+  ClockGate,
   MatchResult,
   Period,
   Prealert,
@@ -44,7 +45,6 @@ const PRIOR_SP: Record<Evidence, number> = { stated: 0.9, partial: 0.5, not_foun
 const N0 = 4;
 const DECAY = 0.998;
 const PENALTY = 16;
-const PRIVATE_PRIORITY = new Set(['fortis', 'lilavati', 'hinduja']);
 
 const wait = (ms = 250) => new Promise<void>((r) => setTimeout(r, ms));
 const round1 = (n: number) => Math.round(n * 10) / 10;
@@ -63,9 +63,9 @@ let counter = 0;
 const key = (hid: string, svc: ServiceKey) => `${hid}:${svc}`;
 const prior = (h: Hospital, svc: ServiceKey) =>
   (svc === 'er' ? PRIOR_ER : PRIOR_SP)[h.services[svc].evidence];
-// Availability prior, simulated. Private fortis, lilavati, hinduja 0.80; big municipal 0.45; other municipal 0.65.
+// Availability prior, simulated. Private (owner column) 0.80; big municipal 0.45; other municipal 0.65.
 function availPrior(h: Hospital): number {
-  if (PRIVATE_PRIORITY.has(h.id)) return 0.8;
+  if (h.owner === 'Private') return 0.8;
   return h.mcgm_beds >= 1000 ? 0.45 : 0.65;
 }
 function belief(h: Hospital, svc: ServiceKey): number {
@@ -130,27 +130,46 @@ async function match(req: MatchRequest): Promise<MatchResponse> {
   const nearestCapable = [...eligible].sort((a, b) => a.slow - b.slow)[0] ?? null;
   const slowMin = nearestCapable ? nearestCapable.slow : null;
   const fires = req.condition !== 'other' && (nearestCapable === null || nearestCapable.slow > budget);
-  // Nearest emergency department (static ER prior >= 0.5) that is not itself eligible.
+  // Stabilise-first rules, same as backend matching/service.py: the ER must be confirmed (stated or partial evidence),
+  // not itself eligible, and stabilising must save at least 15 min or the ER must be within a third of the transfer time.
   const eligibleIds = new Set(eligible.map((r) => r.h.id));
-  const er = fires
-    ? [...rows]
-        .filter((r) => prior(r.h, 'er') >= 0.5 && !eligibleIds.has(r.h.id))
-        .sort((a, b) => a.typical - b.typical)[0] ?? null
-    : null;
-
+  const topRow = results[0] ?? null;
+  const transferSlow = topRow ? topRow.time_slow_min : 0;
+  let er: (typeof rows)[number] | null = null;
+  let stabStatus: ClockGate['stabilise_status'] = 'not_needed';
+  if (fires && nearestCapable) {
+    const confirmed = [...rows].filter((r) => prior(r.h, 'er') >= 0.8).sort((a, b) => a.typical - b.typical);
+    const nearestEr = confirmed[0] ?? null;
+    if (!nearestEr) stabStatus = 'no_confirmed_er';
+    else if (eligibleIds.has(nearestEr.h.id)) stabStatus = 'nearest_er_is_capable';
+    else {
+      const saved = Math.max(0, transferSlow - nearestEr.typical);
+      if (saved < 15 && nearestEr.typical > transferSlow / 3) stabStatus = 'too_far';
+      else {
+        stabStatus = 'ok';
+        er = nearestEr;
+      }
+    }
+  } else if (fires) stabStatus = 'none';
+  const CAVEAT = 'Budget is illustrative, not clinician reviewed.';
   let reason: string;
   let advice: string;
   if (!fires) {
     reason = 'A capable hospital is within the illustrative budget';
-    advice = 'Send the pre-alert to the top hospital. Dispatcher decides.';
+    advice = 'Go directly to the top ranked hospital and send a pre-alert. Dispatcher decides. ' + CAVEAT;
   } else if (!nearestCapable) {
     reason = 'No listed hospital has a registry claim for this service';
-    advice = 'Call the dispatcher. Budget is illustrative, not clinician reviewed.';
+    advice = 'No listed hospital has a registry claim for this service. Call the dispatcher. ' + CAVEAT;
   } else {
     reason = `Nearest capable hospital is about ${Math.round(nearestCapable.slow)} min away in the slow case, over the ${budget} min budget`;
-    advice = er
-      ? 'Stabilise first at the nearest emergency department, send a pre-alert for transfer. Dispatcher decides. Budget is illustrative, not clinician reviewed.'
-      : 'Go direct. The nearest emergency department can treat this case. Dispatcher decides. Budget is illustrative, not clinician reviewed.';
+    advice =
+      stabStatus === 'ok'
+        ? 'Stabilise first at the nearest emergency department, send a pre-alert for transfer. Dispatcher decides. ' + CAVEAT
+        : stabStatus === 'nearest_er_is_capable'
+          ? 'Go direct. The nearest emergency department can also treat this case. ' + CAVEAT
+          : stabStatus === 'no_confirmed_er'
+            ? 'Go direct and call the dispatcher. No emergency department with confirmed evidence is close enough to stabilise first. ' + CAVEAT
+            : 'Go direct and call the dispatcher. The nearest confirmed emergency department saves too little time to stabilise first. ' + CAVEAT;
   }
   return {
     simulated: true,
@@ -166,9 +185,11 @@ async function match(req: MatchRequest): Promise<MatchResponse> {
             name: er.h.name,
             time_typical_min: er.typical,
             emergency_evidence: er.h.services.er.evidence,
+            time_saved_min: round1(Math.max(0, transferSlow - er.typical)),
           }
         : null,
-      transfer_to: nearestCapable ? { hospital_id: nearestCapable.h.id, name: nearestCapable.h.name } : null,
+      stabilise_status: stabStatus,
+      transfer_to: topRow && fires ? { hospital_id: topRow.hospital_id, name: topRow.name } : null,
       advice,
     },
     results,
@@ -199,6 +220,13 @@ async function listPrealerts(hospital: string, status?: string) {
   return {
     prealerts: prealerts.filter((p) => p.hospital_id === hospital && (!status || p.status === status)),
   };
+}
+
+async function getPrealert(hospital: string, id: string): Promise<Prealert> {
+  await wait(150);
+  const found = prealerts.find((p) => p.hospital_id === hospital && p.id === id);
+  if (!found) throw new ApiError('not_found', 'Pre-alert not found', 404);
+  return found;
 }
 
 async function replyPrealert(id: string, decision: Decision): Promise<ReplyResponse> {
@@ -279,6 +307,7 @@ export const mockApi = {
   match,
   createPrealert,
   listPrealerts,
+  getPrealert,
   replyPrealert,
   getLedger,
   resetLedger,

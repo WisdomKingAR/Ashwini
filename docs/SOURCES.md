@@ -6,9 +6,9 @@ Every external source the app's data comes from. REAL means a public source we f
 
 | Data | Source | Status | Notes |
 |---|---|---|---|
-| Hospital coordinates, 9 of 10 hospitals | OpenStreetMap Nominatim geocoding | REAL | Stored in `backend/data/hospital_coords.json`. OSM and MCGM KML agree within 0.7 km where both exist. |
+| Hospital coordinates, original 10 hospitals (9 from OSM) | OpenStreetMap Nominatim geocoding | REAL | Now also in the `lat` and `lon` columns of `backend/data/registry.csv`. OSM and MCGM KML agree within 0.7 km where both exist. |
 | Hospital coordinates, HBT Trauma Care | MCGM public hospital KML | REAL, rounded | Coordinates rounded to 2 decimals, about 1 km. Also used as a cross check for Bhagwati. |
-| Road travel times | OSRM public demo server, driving, free flow, fetched 18 Dec 2026 | REAL, free flow only | 189 origins by 10 hospitals, plus 10 by 10 between hospitals. Stored in `backend/data/osrm_matrix.json`. The demo server is not meant for production use. No live traffic. |
+| Road travel times | OSRM public demo server, driving, free flow, fetched 18 Dec 2026 | REAL, free flow only | 189 origins by 21 hospitals (the 11 new ones fetched 19 Dec 2026), plus hospital to hospital times. Stored in `backend/data/osrm_matrix.json`. The demo server is not meant for production use. No live traffic. |
 | Incident origins | MCGM KML points for UPHCs, health posts and dispensaries, 189 unique points inside a Mumbai bounding box | REAL points, used as a proxy | They stand in for where people live. They are not incident locations. |
 | Registry evidence per hospital and service | Public pages listed below, read on 18 Dec 2026 | REAL, mixed quality | Stored in `backend/data/registry.csv` with a `source_urls` column. Evidence symbols are explained below. |
 | MCGM hospital beds | MCGM ward wise hospital list, `mcgm_mumbai_hospitals_beds.csv`, 288 rows | REAL | Source of the bed counts. It has no coordinates. |
@@ -36,6 +36,17 @@ Taken from the `source_urls` column of `backend/data/registry.csv`.
 | Lilavati | https://www.lilavatihospital.com/services/accident--emergency-department , the Stroke brochure PDF and the Advance Cardiac Sciences brochure PDF on lilavatihospital.com (full URLs in `registry.csv`) |
 | Hinduja | https://hindujahospital.com/speciality/emergency , https://www.hindujahospital.com/speciality/critical-care/ |
 
+## Registry expansion, 10 to 21 hospitals (19 Dec 2026)
+
+Eleven hospitals were added to `backend/data/registry.csv`, chosen for coverage gaps in the suburbs and emergency capable hospitals: Shatabdi (Kandivali), Kokilaben, Bhabha (Bandra), Seven Hills, Hiranandani Powai, Zen Chembur, Holy Family Bandra, BYL Nair, Bombay Hospital, Jaslok and Reliance Foundation. Each row carries its page URLs in `source_urls`. Road times for the new hospitals were fetched from the OSRM demo server on 19 Dec 2026 and the simulation was re-run with 21 hospitals.
+
+Evidence rules for the `sym` column (er, trauma, cath, neuro):
+- Y (stated): the service is stated on an official hospital page we read.
+- P (partial): news, a directory listing, or only part of the service is stated.
+- N (nothing found): we found no claim.
+
+Evidence was read through a summarising fetch tool, not by opening each page by hand, and re-checked once on 19 Dec 2026. After the re-check three ER cells were downgraded to partial: Holy Family, Bombay Hospital and Jaslok. Treat every symbol as "what the tool reported", not an audited fact.
+
 ## Evidence symbols
 
 - ● stated: the claim appears on a page we read.
@@ -54,4 +65,4 @@ Registry beliefs used by the matching gate come from these symbols. Specialist s
 - JJ Hospital: only 3 of 28 register pages were read.
 - Hospital availability, replies, traffic and every result figure are simulated. Nothing here measures real world outcomes, and no survival model is used.
 - Road times are free flow from a public demo server. They are not live traffic.
-- The simulation world has 10 hospitals, so it overstates distances for the real city.
+- The simulation world has 21 hospitals, still a subset of the hospitals in Mumbai, so it can overstate distances for the real city.

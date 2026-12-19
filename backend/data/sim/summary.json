@@ -12,28 +12,32 @@
   "W": 10.0,
   "ALT": 12.0,
   "QUEUE": 20.0,
+  "drift_every": 0,
+  "eta_sigma": 0.0,
+  "learn_n0": 4.0,
+  "learn_decay": 0.998,
   "N": 2000,
   "WORLDS": 20
  },
  "paired_ashwini_minus_b1": {
   "0": {
-   "mean": -17.902957154166668,
-   "share_ashwini_slower_gt0_5min": 0.208725,
-   "share_ashwini_faster_gt0_5min": 0.55565,
-   "p90_diff": 7.9999999999999964
-  },
-  "5": {
-   "mean": -20.6968643125,
-   "share_ashwini_slower_gt0_5min": 0.18545,
-   "share_ashwini_faster_gt0_5min": 0.5852,
-   "p90_diff": 5.461999999999995
+   "mean": -11.990379583333334,
+   "share_ashwini_slower_gt0_5min": 0.1905,
+   "share_ashwini_faster_gt0_5min": 0.48795,
+   "p90_diff": 4.7544
   },
   "10": {
-   "mean": -23.2236675,
-   "share_ashwini_slower_gt0_5min": 0.0961,
-   "share_ashwini_faster_gt0_5min": 0.604675,
+   "mean": -14.777310795833333,
+   "share_ashwini_slower_gt0_5min": 0.162075,
+   "share_ashwini_faster_gt0_5min": 0.518275,
+   "p90_diff": 4.0
+  },
+  "21": {
+   "mean": -16.49603315,
+   "share_ashwini_slower_gt0_5min": 0.086,
+   "share_ashwini_faster_gt0_5min": 0.539175,
    "p90_diff": 0.0
   }
  },
- "runtime_s": 16
+ "runtime_s": 45
 }

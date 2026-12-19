@@ -11,7 +11,7 @@ import websocket  # pip install websocket-client
 
 EDGE = r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe"
 BASE = "http://localhost:8081"
-API = "http://localhost:8000"
+API = os.environ.get("ASHWINI_API", "http://localhost:8000")
 PORT = 9333
 OUT = sys.argv[1] if len(sys.argv) > 1 else "."
 NIGHT = len(sys.argv) > 2 and sys.argv[2] == "night"
@@ -81,7 +81,7 @@ try:
     shot(f"01_home{sfx}.png")
 
     go("/crew", 6)
-    print("shimpoli", click_label("Shimpoli"))
+    print("dahisar", click_label("Dahisar"))
     time.sleep(1)
     print("find", click_label("Find hospitals"))
     time.sleep(3)
@@ -89,11 +89,11 @@ try:
     time.sleep(1)
     shot(f"02_crew_clock_gate{sfx}.png")
 
-    print("prealert", click_label("Send pre-alert to Lilavati"))
+    print("prealert", click_label("Send pre-alert to Kokilaben"))
     time.sleep(2)
     print("tab", js("(()=>{const t=[...document.querySelectorAll('[role=tab]')].find(e=>e.getAttribute('href')==='/hospital'); if(!t) return false; t.click(); return true;})()"))
     time.sleep(3)
-    print("lilavati", click_label("Lilavati"))
+    print("kokilaben", click_label("Kokilaben"))
     time.sleep(3)
     print("decline", click_label("Decline"))
     time.sleep(3)

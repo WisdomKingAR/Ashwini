@@ -9,6 +9,7 @@ export {
   match,
   createPrealert,
   listPrealerts,
+  getPrealert,
   replyPrealert,
   getLedger,
   resetLedger,

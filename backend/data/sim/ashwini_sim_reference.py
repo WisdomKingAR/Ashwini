@@ -14,22 +14,14 @@ NAMES = M['hospitals']; NH = len(NAMES); NO = D.shape[0]
 
 # ---------------- ASSUMPTIONS (all labelled on the slide as simulated) ----------------
 REQS = ['er', 'cath', 'neuro', 'trauma']            # general emergency, STEMI, stroke, trauma
-SYM = {  # registry evidence symbols (slide 7): ER, Trauma, Cath, Neuro
- 'JJ Hospital':           dict(er='P', trauma='P', cath='N', neuro='P'),
- 'KEM Hospital':          dict(er='P', trauma='N', cath='P', neuro='Y'),
- 'Lokmanya Tilak (Sion)': dict(er='P', trauma='P', cath='N', neuro='P'),
- 'Dr R N Cooper':         dict(er='Y', trauma='Y', cath='N', neuro='P'),
- 'HBT Trauma Care':       dict(er='N', trauma='P', cath='N', neuro='N'),
- 'Bhagwati Hospital':     dict(er='N', trauma='N', cath='N', neuro='N'),
- 'Rajawadi':              dict(er='P', trauma='P', cath='N', neuro='N'),
- 'Fortis Mulund':         dict(er='Y', trauma='P', cath='P', neuro='P'),
- 'Lilavati':              dict(er='Y', trauma='Y', cath='P', neuro='P'),
- 'Hinduja':               dict(er='Y', trauma='Y', cath='N', neuro='P'),
-}
+# Evidence symbols, beds and owner class come from registry.csv (same file the backend and the app read).
+# sym = four letters in the order ER, trauma, cath, neuro: Y stated on a page read, P partial, N not found.
+_REG = {r['hospital']: r for r in csv.DictReader(open('registry.csv', encoding='utf-8'))}
+SYM = {n: dict(zip(('er', 'trauma', 'cath', 'neuro'), _REG[n]['sym'])) for n in NAMES}
 PRIOR_ER = {'Y': .95, 'P': .80, 'N': .60}   # general emergency: "not found" is weak evidence of absence
 PRIOR_SP = {'Y': .90, 'P': .50, 'N': .15}   # specialist services
-MCGM_BEDS = dict(zip(NAMES, [1352, 2250, 1422, 700, 180, 500, 596, 440, 320, 337]))
-PRIVATE = {'Fortis Mulund', 'Lilavati', 'Hinduja'}
+MCGM_BEDS = {n: int(_REG[n]['mcgm_beds']) for n in NAMES}
+PRIVATE = {n for n in NAMES if _REG[n]['owner'] == 'Private'}
 def avail_prior(n):                           # chance the hospital can take a new case right now
     if n in PRIVATE: return .80
     return .45 if MCGM_BEDS[n] >= 1000 else .65
@@ -192,7 +184,8 @@ if __name__ == '__main__':
     with open('results.csv', 'w', newline='') as f:
         w = csv.DictWriter(f, fieldnames=list(rows[0])); w.writeheader(); w.writerows(rows)
     print('main run done in %.0fs' % (time.time() - t0))
-    pair = {k: paired(outs, k) for k in (0, 5, 10)}
+    KS3 = (0, NH // 2, NH)
+    pair = {k: paired(outs, k) for k in KS3}
     # robustness: fewer worlds, only k=0,5,10
     SCEN = {
       'base': {},
@@ -208,8 +201,8 @@ if __name__ == '__main__':
     rob = []
     for name, ov in SCEN.items():
         pp = dict(BASE); pp.update(ov); pp['WORLDS'] = 8; pp['N'] = 1200
-        o2 = [world(5000 + s, pp, [0, 5, 10]) for s in range(pp['WORLDS'])]
-        for k in (0, 5, 10):
+        o2 = [world(5000 + s, pp, list(KS3)) for s in range(pp['WORLDS'])]
+        for k in KS3:
             r = {x['policy']: x for x in summarise(o2, [k])}
             rob.append(dict(scenario=name, reporting=k, B0=r['B0 nearest']['mean_min'], B1=r['B1 nearest capable']['mean_min'],
                             B1_prealert=r['B1 + pre-alert']['mean_min'], ASHWINI=r['ASHWINI']['mean_min'], oracle=r['Oracle (knows truth)']['mean_min'],

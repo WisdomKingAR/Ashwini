@@ -49,18 +49,18 @@ function Curve({ summary }: { summary: SimulationSummary }) {
         viewBox={`0 0 ${W} ${H}`}
         width="100%"
         height={H}
-        accessibilityLabel={`Learning curve. Mean time falls from ${first.mean_min.toFixed(1)} to ${last.mean_min.toFixed(1)} minutes as hospitals reporting a live status feed rise from ${first.reporting} to ${last.reporting} of 10.`}
+        accessibilityLabel={`Learning curve. Mean time falls from ${first.mean_min.toFixed(1)} to ${last.mean_min.toFixed(1)} minutes as hospitals reporting a live status feed rise from ${first.reporting} to ${last.reporting} of ${last.reporting}.`}
       >
         <Polyline points={line} fill="none" stroke={colors.primary} strokeWidth={3} />
         <Circle cx={x(0)} cy={y(first.mean_min)} r={4} fill={colors.primary} />
         <Circle cx={x(pts.length - 1)} cy={y(last.mean_min)} r={4} fill={colors.primary} />
       </Svg>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-        <Text variant="caption" tone="muted">{`${first.reporting} of 10 hospitals reporting live status`}</Text>
-        <Text variant="caption" tone="muted">{`${last.reporting} of 10`}</Text>
+        <Text variant="caption" tone="muted">{`${first.reporting} of ${last.reporting} hospitals reporting live status`}</Text>
+        <Text variant="caption" tone="muted">{`${last.reporting} of ${last.reporting}`}</Text>
       </View>
       <Text variant="caption" tone="muted">
-        {`Mean minutes as more hospitals share live status, 0 to 10 of 10. Simulated. From ${first.mean_min.toFixed(1)} to ${last.mean_min.toFixed(1)}.`}
+        {`Mean minutes as more hospitals share live status, 0 to ${last.reporting} of ${last.reporting}. Simulated. From ${first.mean_min.toFixed(1)} to ${last.mean_min.toFixed(1)}.`}
       </Text>
     </View>
   );
