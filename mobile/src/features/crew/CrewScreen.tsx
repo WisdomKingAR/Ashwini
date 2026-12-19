@@ -281,7 +281,16 @@ export function CrewScreen() {
         ) : null}
         {destination ? (
           <>
-            <Banner tone="ready" icon="check" title={`Go to ${destination.name}`} body="They accepted. Other alerts are cancelled." />
+            <Banner
+              tone="ready"
+              icon="check"
+              title={er && destination.id !== er.hospital_id ? `${destination.name} accepted` : `Go to ${destination.name}`}
+              body={
+                er && destination.id !== er.hospital_id
+                  ? `Stabilise at ${er.name} first, then transfer here. Other alerts are cancelled.`
+                  : 'They accepted. Other alerts are cancelled.'
+              }
+            />
             <Button label="Navigate in Google Maps" icon="route" fullWidth onPress={() => navigateTo(destination)} />
           </>
         ) : null}
