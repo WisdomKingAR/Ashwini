@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>From pre-alert to the next ranking</title>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --color-paper: #0A1418;
+      --color-ink: #E6F2F4;
+      --color-muted: #9DB4BA;
+      --color-accent: #3CC4D8;
+      --font-sans: 'Geist', system-ui, sans-serif;
+      --font-serif: 'Instrument Serif', 'Noto Serif', serif;
+      --font-mono: 'Geist Mono', ui-monospace, monospace;
+    }
+    body { font-family: var(--font-sans); background: var(--color-paper); color: var(--color-ink); min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 3rem 2rem; }
+    .frame { max-width: 1200px; width: 100%; }
+    .diagram-container { width: 100%; overflow-x: auto; }
+    .eyebrow { font-family: var(--font-mono); font-size: 0.66rem; font-weight: 500; letter-spacing: 0.18em; text-transform: uppercase; color: var(--color-muted); margin-bottom: 0.5rem; }
+    h1 { font-family: var(--font-serif); font-size: clamp(1.5rem, 2.4vw + 0.75rem, 2rem); font-weight: 400; letter-spacing: -0.02em; line-height: 1.15; color: var(--color-ink); margin-bottom: 1.5rem; }
+    svg { width: 100%; min-width: 1000px; display: block; }
+    @media print { .diagram-container { overflow-x: visible; } svg { min-width: 0; } }
+  </style>
+</head>
+<body>
+  <div class="frame">
+    <p class="eyebrow">Sequence · ASHWINI</p>
+    <h1>From pre-alert to the next ranking</h1>
+    <div class="diagram-container">
+      <svg viewBox="0 0 1000 744" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="prealert-sequence-title prealert-sequence-desc">
+        <title id="prealert-sequence-title">From pre-alert to the next ranking</title>
+        <desc id="prealert-sequence-desc">Sequence diagram of the crew app sending a minimal pre-alert to the ASHWINI API, the hospital desk replying accept or decline, the ledger updating, and the next ranking reflecting the reply.</desc>
+        <defs>
+          <marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#9DB4BA"/></marker>
+          <marker id="arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#3CC4D8"/></marker>
+        </defs>
+        <rect width="100%" height="100%" fill="#0A1418"/>
+        <line x1="200" y1="104" x2="200" y2="632" stroke="rgba(230,242,244,0.22)" stroke-width="1" stroke-dasharray="3,3"/>
+        <line x1="500" y1="104" x2="500" y2="632" stroke="rgba(230,242,244,0.22)" stroke-width="1" stroke-dasharray="3,3"/>
+        <line x1="800" y1="104" x2="800" y2="632" stroke="rgba(230,242,244,0.22)" stroke-width="1" stroke-dasharray="3,3"/>
+        <rect x="150" y="120" width="400" height="44" rx="4" fill="#0A1418"/>
+        <rect x="150" y="120" width="400" height="44" rx="4" fill="rgba(60,196,216,0.05)" stroke="rgba(60,196,216,0.50)" stroke-width="1" stroke-dasharray="4,4"/>
+        <text x="350" y="138" fill="#E6F2F4" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">Carries: condition, age band, ETA</text>
+        <text x="350" y="152" fill="#3CC4D8" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">No name. No phone. Unknown fields rejected.</text>
+        <line x1="204" y1="200" x2="496" y2="200" stroke="#9DB4BA" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <rect x="306.0" y="180" width="88" height="12" rx="2" fill="#0A1418"/>
+        <text x="350" y="189" fill="#7F9AA1" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">SEND PRE-ALERT</text>
+        <path d="M 504 240 H 540 V 272 H 508" fill="none" stroke="#9DB4BA" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <rect x="552" y="250" width="72" height="12" rx="2" fill="#0A1418"/>
+        <text x="588.0" y="259" fill="#7F9AA1" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">STORE ALERT</text>
+        <line x1="796" y1="328" x2="504" y2="328" stroke="#9DB4BA" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <rect x="608.0" y="308" width="84" height="12" rx="2" fill="#0A1418"/>
+        <text x="650" y="317" fill="#7F9AA1" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">GET PREALERTS</text>
+        <line x1="504" y1="376" x2="796" y2="376" stroke="#9DB4BA" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#arrow)"/>
+        <rect x="608.0" y="356" width="84" height="12" rx="2" fill="#0A1418"/>
+        <text x="650" y="365" fill="#7F9AA1" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">PENDING ALERT</text>
+        <line x1="796" y1="428" x2="504" y2="428" stroke="#9DB4BA" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <rect x="606.0" y="408" width="88" height="12" rx="2" fill="#0A1418"/>
+        <text x="650" y="417" fill="#7F9AA1" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">ACCEPT/DECLINE</text>
+        <path d="M 504 468 H 540 V 500 H 508" fill="none" stroke="#9DB4BA" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <rect x="552" y="472" width="84" height="12" rx="2" fill="#0A1418"/>
+        <text x="594.0" y="481" fill="#7F9AA1" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">UPDATE LEDGER</text>
+        <text x="552" y="502" fill="#9DB4BA" font-size="9" font-family="'Geist Mono', ui-monospace, monospace">Belief up on accept, down on decline</text>
+        <line x1="204" y1="560" x2="496" y2="560" stroke="#9DB4BA" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <rect x="316.0" y="540" width="68" height="12" rx="2" fill="#0A1418"/>
+        <text x="350" y="549" fill="#7F9AA1" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">NEXT MATCH</text>
+        <line x1="496" y1="608" x2="204" y2="608" stroke="#3CC4D8" stroke-width="1.4" marker-end="url(#arrow-accent)"/>
+        <rect x="306.0" y="588" width="88" height="12" rx="2" fill="#0A1418"/>
+        <text x="350" y="597" fill="#3CC4D8" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">REFLECTS REPLY</text>
+        <rect x="120" y="48" width="160" height="56" rx="6" fill="#0A1418"/>
+        <rect x="120" y="48" width="160" height="56" rx="6" fill="#11222A" stroke="#E6F2F4" stroke-width="1"/>
+        <rect x="128" y="56" width="32" height="12" rx="2" fill="none" stroke="rgba(230,242,244,0.3)" stroke-width="0.8"/>
+        <text x="144.0" y="65" fill="#7F9AA1" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">APP</text>
+        <text x="200.0" y="84" fill="#E6F2F4" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Crew app</text>
+        <text x="200.0" y="96" fill="#9DB4BA" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">Crew tab</text>
+        <rect x="420" y="48" width="160" height="56" rx="6" fill="#0A1418"/>
+        <rect x="420" y="48" width="160" height="56" rx="6" fill="#11222A" stroke="#E6F2F4" stroke-width="1"/>
+        <rect x="428" y="56" width="32" height="12" rx="2" fill="none" stroke="rgba(230,242,244,0.3)" stroke-width="0.8"/>
+        <text x="444.0" y="65" fill="#7F9AA1" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">API</text>
+        <text x="500.0" y="84" fill="#E6F2F4" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">ASHWINI API</text>
+        <text x="500.0" y="98" fill="#9DB4BA" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">Django on Render</text>
+        <rect x="720" y="48" width="160" height="56" rx="6" fill="#0A1418"/>
+        <rect x="720" y="48" width="160" height="56" rx="6" fill="rgba(230,242,244,0.02)" stroke="rgba(230,242,244,0.45)" stroke-width="1" stroke-dasharray="4,3"/>
+        <rect x="728" y="56" width="32" height="12" rx="2" fill="none" stroke="rgba(230,242,244,0.3)" stroke-width="0.8"/>
+        <text x="744.0" y="65" fill="#7F9AA1" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">SIM</text>
+        <text x="800.0" y="84" fill="#E6F2F4" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Hospital desk</text>
+        <text x="800.0" y="98" fill="#9DB4BA" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">Replies simulated</text>
+        <line x1="40" y1="672" x2="960" y2="672" stroke="rgba(230,242,244,0.1)" stroke-width="0.8"/>
+        <text x="40" y="688" fill="#9DB4BA" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.18em">LEGEND</text>
+        <rect x="40" y="696" width="16" height="12" rx="2" fill="#11222A" stroke="#E6F2F4" stroke-width="1"/>
+        <text x="64" y="705" fill="#9DB4BA" font-size="9" font-family="'Geist Mono', ui-monospace, monospace">Code</text>
+        <rect x="160" y="696" width="16" height="12" rx="2" fill="rgba(230,242,244,0.02)" stroke="rgba(230,242,244,0.45)" stroke-width="1" stroke-dasharray="4,3"/>
+        <text x="184" y="705" fill="#9DB4BA" font-size="9" font-family="'Geist Mono', ui-monospace, monospace">SIMULATED actor</text>
+        <rect x="360" y="696" width="16" height="12" rx="3" fill="rgba(60,196,216,0.05)" stroke="rgba(60,196,216,0.50)" stroke-width="1" stroke-dasharray="4,4"/>
+        <text x="384" y="705" fill="#9DB4BA" font-size="9" font-family="'Geist Mono', ui-monospace, monospace">Privacy limit</text>
+        <line x1="520" y1="702" x2="540" y2="702" stroke="#9DB4BA" stroke-width="1.2" stroke-dasharray="5,4"/>
+        <text x="548" y="705" fill="#9DB4BA" font-size="9" font-family="'Geist Mono', ui-monospace, monospace">Return message</text>
+
+      </svg>
+    </div>
+  </div>
+</body>
+</html>

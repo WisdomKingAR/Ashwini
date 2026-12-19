@@ -1,0 +1,26 @@
+# secrets and local state
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# python
+backend/.venv/
+__pycache__/
+*.pyc
+backend/db.sqlite3
+backend/staticfiles/
+
+# node and expo
+mobile/node_modules/
+mobile/.expo/
+mobile/dist/
+mobile/web-build/
+*.apk
+*.aab
+
+# os and editor
+.DS_Store
+Thumbs.db
+.vscode/

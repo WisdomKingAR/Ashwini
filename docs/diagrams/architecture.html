@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>How ASHWINI fits together</title>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --color-paper: #0A1418;
+      --color-ink: #E6F2F4;
+      --color-muted: #9DB4BA;
+      --color-accent: #3CC4D8;
+      --font-sans: 'Geist', system-ui, sans-serif;
+      --font-serif: 'Instrument Serif', 'Noto Serif', serif;
+      --font-mono: 'Geist Mono', ui-monospace, monospace;
+    }
+    body { font-family: var(--font-sans); background: var(--color-paper); color: var(--color-ink); min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 3rem 2rem; }
+    .frame { max-width: 1200px; width: 100%; }
+    .diagram-container { width: 100%; overflow-x: auto; }
+    .eyebrow { font-family: var(--font-mono); font-size: 0.66rem; font-weight: 500; letter-spacing: 0.18em; text-transform: uppercase; color: var(--color-muted); margin-bottom: 0.5rem; }
+    h1 { font-family: var(--font-serif); font-size: clamp(1.5rem, 2.4vw + 0.75rem, 2rem); font-weight: 400; letter-spacing: -0.02em; line-height: 1.15; color: var(--color-ink); margin-bottom: 1.5rem; }
+    svg { width: 100%; min-width: 1040px; display: block; }
+    @media print { .diagram-container { overflow-x: visible; } svg { min-width: 0; } }
+  </style>
+</head>
+<body>
+  <div class="frame">
+    <p class="eyebrow">Architecture · ASHWINI</p>
+    <h1>How ASHWINI fits together</h1>
+    <div class="diagram-container">
+      <svg viewBox="0 0 1040 640" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="architecture-title architecture-desc">
+        <title id="architecture-title">How ASHWINI fits together</title>
+        <desc id="architecture-desc">Architecture diagram of the Expo app calling a Django API on Render with registry, routing and matching, prealert and learning, and simulation features, which read real registry and road time files and simulated alert state and results.</desc>
+        <defs>
+          <marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#9DB4BA"/></marker>
+          <marker id="arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#3CC4D8"/></marker>
+        </defs>
+        <rect width="100%" height="100%" fill="#0A1418"/>
+        <rect x="420" y="80" width="272" height="428" rx="8" fill="rgba(230,242,244,0.02)" stroke="rgba(230,242,244,0.1)" stroke-width="0.8"/>
+        <rect x="486" y="84" width="140" height="12" rx="2" fill="#0A1418"/>
+        <text x="556" y="93" fill="#7F9AA1" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.14em">DJANGO API ON RENDER</text>
+        <text x="40" y="232" fill="#7F9AA1" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.14em">ON THE PHONE</text>
+        <text x="800" y="104" fill="#7F9AA1" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.14em">DATA AND STATE</text>
+        <path d="M 240,264 H 288 Q 296,264 296,256 V 160 Q 296,152 304,152 H 440" fill="none" stroke="#9DB4BA" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <rect x="350.0" y="132" width="60" height="12" rx="2" fill="#0A1418"/>
+        <text x="380" y="141" fill="#7F9AA1" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">HOSPITALS</text>
+        <path d="M 240,288 H 312 Q 320,288 320,280 V 260 Q 320,252 328,252 H 440" fill="none" stroke="#3CC4D8" stroke-width="1.4" marker-end="url(#arrow-accent)"/>
+        <rect x="360.0" y="232" width="40" height="12" rx="2" fill="#0A1418"/>
+        <text x="380" y="241" fill="#3CC4D8" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">MATCH</text>
+        <path d="M 240,312 H 324 Q 332,312 332,320 V 344 Q 332,352 340,352 H 440" fill="none" stroke="#9DB4BA" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <rect x="350.0" y="332" width="60" height="12" rx="2" fill="#0A1418"/>
+        <text x="380" y="341" fill="#7F9AA1" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">PREALERTS</text>
+        <path d="M 240,336 H 300 Q 308,336 308,344 V 444 Q 308,452 316,452 H 440" fill="none" stroke="#9DB4BA" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <rect x="346.0" y="432" width="68" height="12" rx="2" fill="#0A1418"/>
+        <text x="380" y="441" fill="#7F9AA1" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">SIMULATION</text>
+        <line x1="672" y1="152" x2="800" y2="152" stroke="#9DB4BA" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <rect x="716.0" y="132" width="40" height="12" rx="2" fill="#0A1418"/>
+        <text x="736" y="141" fill="#7F9AA1" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">READS</text>
+        <line x1="672" y1="252" x2="800" y2="252" stroke="#9DB4BA" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <rect x="716.0" y="232" width="40" height="12" rx="2" fill="#0A1418"/>
+        <text x="736" y="241" fill="#7F9AA1" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">READS</text>
+        <line x1="672" y1="352" x2="800" y2="352" stroke="#9DB4BA" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <rect x="694.0" y="332" width="84" height="12" rx="2" fill="#0A1418"/>
+        <text x="736" y="341" fill="#7F9AA1" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">READS, WRITES</text>
+        <line x1="672" y1="452" x2="800" y2="452" stroke="#9DB4BA" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <rect x="716.0" y="432" width="40" height="12" rx="2" fill="#0A1418"/>
+        <text x="736" y="441" fill="#7F9AA1" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">READS</text>
+        <rect x="440" y="112" width="232" height="80" rx="6" fill="#0A1418"/>
+        <rect x="440" y="112" width="232" height="80" rx="6" fill="#11222A" stroke="#E6F2F4" stroke-width="1"/>
+        <rect x="448" y="120" width="32" height="12" rx="2" fill="none" stroke="rgba(230,242,244,0.3)" stroke-width="0.8"/>
+        <text x="464.0" y="129" fill="#7F9AA1" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">API</text>
+        <text x="556.0" y="156" fill="#E6F2F4" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Registry</text>
+        <text x="556.0" y="170" fill="#9DB4BA" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">Hospitals and evidence symbols</text>
+        <text x="556.0" y="182" fill="#9DB4BA" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">List, services, source links</text>
+        <rect x="800" y="112" width="200" height="80" rx="6" fill="#0A1418"/>
+        <rect x="800" y="112" width="200" height="80" rx="6" fill="rgba(230,242,244,0.05)" stroke="#9DB4BA" stroke-width="1"/>
+        <rect x="808" y="120" width="38" height="12" rx="2" fill="none" stroke="rgba(230,242,244,0.3)" stroke-width="0.8"/>
+        <text x="827.0" y="129" fill="#7F9AA1" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">REAL</text>
+        <text x="900.0" y="156" fill="#E6F2F4" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Hospital registry</text>
+        <text x="900.0" y="170" fill="#9DB4BA" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">registry.csv with evidence tags</text>
+        <text x="900.0" y="182" fill="#9DB4BA" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">hospital_coords.json</text>
+        <rect x="440" y="212" width="232" height="80" rx="6" fill="#0A1418"/>
+        <rect x="440" y="212" width="232" height="80" rx="6" fill="rgba(60,196,216,0.10)" stroke="#3CC4D8" stroke-width="1"/>
+        <rect x="448" y="220" width="32" height="12" rx="2" fill="none" stroke="#3CC4D8" stroke-width="0.8"/>
+        <text x="464.0" y="229" fill="#3CC4D8" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">API</text>
+        <text x="556.0" y="256" fill="#E6F2F4" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Routing and matching</text>
+        <text x="556.0" y="270" fill="#9DB4BA" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">Capability gate, clock gate, ranking</text>
+        <text x="556.0" y="282" fill="#9DB4BA" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">Road time x assumed period factor</text>
+        <rect x="800" y="212" width="200" height="80" rx="6" fill="#0A1418"/>
+        <rect x="800" y="212" width="200" height="80" rx="6" fill="rgba(230,242,244,0.05)" stroke="#9DB4BA" stroke-width="1"/>
+        <rect x="808" y="220" width="38" height="12" rx="2" fill="none" stroke="rgba(230,242,244,0.3)" stroke-width="0.8"/>
+        <text x="827.0" y="229" fill="#7F9AA1" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">REAL</text>
+        <text x="900.0" y="256" fill="#E6F2F4" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">OSRM road matrix</text>
+        <text x="900.0" y="270" fill="#9DB4BA" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">osrm_matrix.json</text>
+        <text x="900.0" y="282" fill="#9DB4BA" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">189 origins x 10 hospitals</text>
+        <rect x="440" y="312" width="232" height="80" rx="6" fill="#0A1418"/>
+        <rect x="440" y="312" width="232" height="80" rx="6" fill="#11222A" stroke="#E6F2F4" stroke-width="1"/>
+        <rect x="448" y="320" width="32" height="12" rx="2" fill="none" stroke="rgba(230,242,244,0.3)" stroke-width="0.8"/>
+        <text x="464.0" y="329" fill="#7F9AA1" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">API</text>
+        <text x="556.0" y="356" fill="#E6F2F4" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Prealert and learning</text>
+        <text x="556.0" y="370" fill="#9DB4BA" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">Minimal alerts, accept or decline</text>
+        <text x="556.0" y="382" fill="#9DB4BA" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">Belief per hospital and service</text>
+        <rect x="800" y="312" width="200" height="80" rx="6" fill="#0A1418"/>
+        <rect x="800" y="312" width="200" height="80" rx="6" fill="rgba(230,242,244,0.02)" stroke="rgba(230,242,244,0.45)" stroke-width="1" stroke-dasharray="4,3"/>
+        <rect x="808" y="320" width="32" height="12" rx="2" fill="none" stroke="rgba(230,242,244,0.3)" stroke-width="0.8"/>
+        <text x="824.0" y="329" fill="#7F9AA1" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">SIM</text>
+        <text x="900.0" y="356" fill="#E6F2F4" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Alerts and ledger</text>
+        <text x="900.0" y="370" fill="#9DB4BA" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">Replies and beliefs kept by</text>
+        <text x="900.0" y="382" fill="#9DB4BA" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">the API, demo only</text>
+        <rect x="440" y="412" width="232" height="80" rx="6" fill="#0A1418"/>
+        <rect x="440" y="412" width="232" height="80" rx="6" fill="#11222A" stroke="#E6F2F4" stroke-width="1"/>
+        <rect x="448" y="420" width="32" height="12" rx="2" fill="none" stroke="rgba(230,242,244,0.3)" stroke-width="0.8"/>
+        <text x="464.0" y="429" fill="#7F9AA1" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">API</text>
+        <text x="556.0" y="456" fill="#E6F2F4" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Simulation summary</text>
+        <text x="556.0" y="470" fill="#9DB4BA" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">Served from stored results</text>
+        <text x="556.0" y="482" fill="#9DB4BA" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">Never recomputed per request</text>
+        <rect x="800" y="412" width="200" height="80" rx="6" fill="#0A1418"/>
+        <rect x="800" y="412" width="200" height="80" rx="6" fill="rgba(230,242,244,0.02)" stroke="rgba(230,242,244,0.45)" stroke-width="1" stroke-dasharray="4,3"/>
+        <rect x="808" y="420" width="32" height="12" rx="2" fill="none" stroke="rgba(230,242,244,0.3)" stroke-width="0.8"/>
+        <text x="824.0" y="429" fill="#7F9AA1" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">SIM</text>
+        <text x="900.0" y="456" fill="#E6F2F4" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Simulation results</text>
+        <text x="900.0" y="470" fill="#9DB4BA" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">results csv files,</text>
+        <text x="900.0" y="482" fill="#9DB4BA" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">summary.json</text>
+        <rect x="40" y="240" width="200" height="120" rx="6" fill="#0A1418"/>
+        <rect x="40" y="240" width="200" height="120" rx="6" fill="#11222A" stroke="#E6F2F4" stroke-width="1"/>
+        <rect x="48" y="248" width="32" height="12" rx="2" fill="none" stroke="rgba(230,242,244,0.3)" stroke-width="0.8"/>
+        <text x="64.0" y="257" fill="#7F9AA1" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">APP</text>
+        <text x="140.0" y="292" fill="#E6F2F4" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Expo app</text>
+        <text x="140.0" y="306" fill="#9DB4BA" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">Home, Crew, Hospital,</text>
+        <text x="140.0" y="318" fill="#9DB4BA" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">Evidence tabs</text>
+        <text x="140.0" y="330" fill="#9DB4BA" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">Evidence works offline</text>
+        <line x1="40" y1="540" x2="1000" y2="540" stroke="rgba(230,242,244,0.1)" stroke-width="0.8"/>
+        <text x="40" y="556" fill="#9DB4BA" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.18em">LEGEND</text>
+        <rect x="40" y="572" width="16" height="12" rx="2" fill="#11222A" stroke="#E6F2F4" stroke-width="1"/>
+        <text x="64" y="581" fill="#9DB4BA" font-size="9" font-family="'Geist Mono', ui-monospace, monospace">Code</text>
+        <rect x="180" y="572" width="16" height="12" rx="2" fill="rgba(230,242,244,0.05)" stroke="#9DB4BA" stroke-width="1"/>
+        <text x="204" y="581" fill="#9DB4BA" font-size="9" font-family="'Geist Mono', ui-monospace, monospace">REAL source data</text>
+        <rect x="380" y="572" width="16" height="12" rx="2" fill="rgba(230,242,244,0.02)" stroke="rgba(230,242,244,0.45)" stroke-width="1" stroke-dasharray="4,3"/>
+        <text x="404" y="581" fill="#9DB4BA" font-size="9" font-family="'Geist Mono', ui-monospace, monospace">SIMULATED data or state</text>
+        <rect x="620" y="572" width="16" height="12" rx="2" fill="rgba(60,196,216,0.10)" stroke="#3CC4D8" stroke-width="1"/>
+        <text x="644" y="581" fill="#9DB4BA" font-size="9" font-family="'Geist Mono', ui-monospace, monospace">Core of the decision</text>
+
+      </svg>
+    </div>
+  </div>
+</body>
+</html>

@@ -1,0 +1,20 @@
+# Render blueprint for the ASHWINI backend (Django API).
+# SQLite on Render's free web service is ephemeral: the ledger and pre-alerts reset on every deploy or restart.
+# That is fine for the demo (the app has a reset button) and is not production storage.
+# The free service sleeps when idle, so the first request after a pause can take about a minute.
+services:
+  - type: web
+    name: ashwini-api
+    runtime: python
+    plan: free
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt && python manage.py migrate && python manage.py collectstatic --noinput
+    startCommand: gunicorn config.wsgi:application
+    healthCheckPath: /api/health
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.13"
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DEBUG
+        value: "0"

@@ -1,0 +1,70 @@
+{
+ "JJ Hospital": {
+  "query": "Sir J J Hospital, Byculla, Mumbai",
+  "lat": 18.9638949,
+  "lon": 72.8347142,
+  "osm_name": "J. J. Hospital, Sir Jamshetji Jeejeebhoy Road, Nagpada, E Ward, Mumbai Zone 1, Mumbai, Mumbai City District, M",
+  "source": "OSM Nominatim"
+ },
+ "KEM Hospital": {
+  "query": "King Edward Memorial Hospital, Parel, Mumbai",
+  "lat": 19.001551,
+  "lon": 72.84218,
+  "osm_name": "King Edward Memorial Hospital, Parel, F/S Ward, Mumbai Zone 2, Mumbai, Mumbai City District, Maharashtra, 4000",
+  "source": "OSM Nominatim"
+ },
+ "Lokmanya Tilak (Sion)": {
+  "query": "Sion Hospital, Sion, Mumbai",
+  "lat": 19.0363806,
+  "lon": 72.8598664,
+  "osm_name": "Sion Hospital, Laxmibai Kelkar Marg, Agarwada Colony, Guru Tegh Bahadur Nagar, F/N Ward, Mumbai Zone 2, Mumbai",
+  "source": "OSM Nominatim"
+ },
+ "Dr R N Cooper": {
+  "query": "Cooper Hospital, Vile Parle West, Mumbai",
+  "lat": 19.1076442,
+  "lon": 72.836803,
+  "osm_name": "Cooper Hospital, Gulmohar Road, Vile Parle West, K/W Ward, Mumbai Zone 3, Mumbai, Mumbai Suburban District, Ma",
+  "source": "OSM Nominatim"
+ },
+ "HBT Trauma Care": {
+  "source": "MCGM KML (rounded to 2 decimals)",
+  "lat": 19.14,
+  "lon": 72.85
+ },
+ "Bhagwati Hospital": {
+  "query": "Bhagwati Hospital Mumbai",
+  "lat": 19.2401299,
+  "lon": 72.8544811,
+  "osm_name": "Bhagwati Hospital, Sardar Vallabhbhai Patel Road, Shivaji Nagar, Dahisar West, R/N Ward, Mumbai Zone 4, Mumbai",
+  "source": "OSM Nominatim"
+ },
+ "Rajawadi": {
+  "query": "Rajawadi Hospital Mumbai",
+  "lat": 19.0787729,
+  "lon": 72.9013654,
+  "osm_name": "Rajawadi Hospital, 3, Rajawadi Road Number 3, Neelkanth Colony, Vidya Vihar East, N Ward, Mumbai Zone 6, Mumba",
+  "source": "OSM Nominatim"
+ },
+ "Fortis Mulund": {
+  "query": "Fortis Hospital, Mulund West, Mumbai",
+  "lat": 19.1627885,
+  "lon": 72.9419796,
+  "osm_name": "Fortis Hospital, Mulund-Goregaon Link Road, Hira Nagar, Mulund West, T Ward, Mumbai Zone 6, Mumbai, Mumbai Sub",
+  "source": "OSM Nominatim"
+ },
+ "Lilavati": {
+  "query": "Lilavati Hospital, Bandra West, Mumbai",
+  "lat": 19.0509357,
+  "lon": 72.8291665,
+  "osm_name": "Lilavati Hospital and Research Centre, S K Road, Vaidya Nagar, H/W Ward, Mumbai Zone 3, Mumbai, Mumbai Suburba",
+  "source": "OSM Nominatim"
+ },
+ "Hinduja": {
+  "query": "P D Hinduja Hospital, Mahim, Mumbai",
+  "lat": 19.0332237,
+  "lon": 72.8390892,
+  "osm_name": "Hinduja Hospital, Swatantrya Veer Savarkar Marg, Kapad Bazar, Matunga West, G/N Ward, Mumbai Zone 2, Mumbai, M",
+  "source": "OSM Nominatim"
+ }
+}
