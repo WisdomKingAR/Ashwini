@@ -1,5 +1,5 @@
 import React from 'react';
-import { View } from 'react-native';
+import { Linking, View } from 'react-native';
 import { Badge, Button, Card, EvidenceMark, Text } from '@/shared/ui';
 import { useTheme } from '@/shared/theme';
 import type { MatchResult } from '@/shared/api';
@@ -15,6 +15,7 @@ type Props = {
   onRerank?: () => void;
   onRefused?: () => void;
   floodMode?: boolean;
+  destination?: { lat: number; lon: number };
 };
 
 const SPECIALIST = { on_duty: 'Specialist on duty', off_duty: 'No specialist on duty now' } as const;
@@ -39,7 +40,7 @@ function RoadAndStaff({ result: { flood, slow_roads, specialist }, floodMode }: 
   );
 }
 
-export function ResultCard({ result, best = false, sendState, replyState, onSend, onRerank, onRefused, floodMode }: Props) {
+export function ResultCard({ result, best = false, sendState, replyState, onSend, onRerank, onRefused, floodMode, destination }: Props) {
   const { space } = useTheme();
   const range = `${Math.round(result.time_typical_min)} to ${Math.round(result.time_slow_min)} min`;
   return (
@@ -76,6 +77,19 @@ export function ResultCard({ result, best = false, sendState, replyState, onSend
             accessibilityLabel={`Send pre-alert to ${result.name}`}
           />
         )}
+        {destination && (replyState || sendState === 'sent') && replyState !== 'declined' ? (
+          // no origin: Google Maps starts from the phone's own location and applies its live traffic
+          <Button
+            label="Navigate in Google Maps"
+            icon="route"
+            fullWidth
+            onPress={() =>
+              Linking.openURL(
+                `https://www.google.com/maps/dir/?api=1&destination=${destination.lat},${destination.lon}&travelmode=driving&dir_action=navigate`,
+              )
+            }
+          />
+        ) : null}
         {sendState === 'error' ? (
           <Text variant="caption" tone="alert">
             Pre-alert not sent. Check the connection and try again.

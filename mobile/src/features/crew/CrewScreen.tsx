@@ -252,6 +252,7 @@ export function CrewScreen() {
                   <ResultCard
                     key={r.hospital_id}
                     result={r}
+                    destination={hospitals.find((h) => h.id === r.hospital_id)}
                     best={!er && r.hospital_id === match.results.find((x) => flow.replyStates[x.hospital_id] !== 'declined')?.hospital_id}
                     sendState={flow.sendStates[r.hospital_id]}
                     replyState={flow.replyStates[r.hospital_id]}
