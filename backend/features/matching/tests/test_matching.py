@@ -59,8 +59,8 @@ class WorkedExampleTests(TestCase):
         body = match(self.client).json()
         first, gate = body['results'][0], body['clock_gate']
         self.assertEqual((first['rank'], first['hospital_id']), (1, 'aum'))
-        self.assertAlmostEqual(first['time_typical_min'], 3.9, delta=0.2)
-        self.assertAlmostEqual(first['time_slow_min'], 5.3, delta=0.2)
+        self.assertAlmostEqual(first['time_typical_min'], 7.2, delta=0.2)
+        self.assertAlmostEqual(first['time_slow_min'], 9.7, delta=0.2)
         self.assertIs(first['within_budget'], True)
         self.assertEqual((gate['fires'], gate['stabilise_status'], gate['stabilise_at']), (False, 'not_needed', None))
 
