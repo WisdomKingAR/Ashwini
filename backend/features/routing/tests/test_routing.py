@@ -6,9 +6,9 @@ from features.routing import service
 class RoutingTests(SimpleTestCase):
     def test_origin_count_and_ids(self):
         o = service.origins()
-        self.assertEqual(len(o), 189)
-        self.assertEqual(len({x['id'] for x in o}), 189)
-        self.assertEqual((o[0]['id'], o[-1]['id']), ('o000', 'o188'))
+        self.assertEqual(len(o), 201)
+        self.assertEqual(len({x['id'] for x in o}), 201)
+        self.assertEqual((o[0]['id'], o[-1]['id']), ('o000', 'o200'))
 
     def test_minutes_periods(self):
         free = service.free_flow_min('o177', 'lilavati')
@@ -34,11 +34,11 @@ class RoutingTests(SimpleTestCase):
                 typical, _info = service.road_adjusted(10.0, 'peak', key, flood)
                 self.assertGreater(typical, 0, key)
 
-    def test_endpoint_has_four_presets_with_shimpoli_and_dahisar(self):
+    def test_endpoint_has_six_presets_with_shimpoli_and_dahisar(self):
         body = self.client.get('/api/origins').json()
-        self.assertEqual(len(body['origins']), 189)
+        self.assertEqual(len(body['origins']), 201)
         self.assertEqual({'id', 'lat', 'lon', 'label'}, set(body['origins'][0]))
-        self.assertEqual([p['id'] for p in body['presets']], ['shimpoli', 'central', 'eastern', 'dahisar'])
+        self.assertEqual([p['id'] for p in body['presets']], ['shimpoli', 'central', 'eastern', 'dahisar', 'virar', 'vasai'])
         shim = body['presets'][0]
         self.assertEqual(shim['origin_id'], 'o177')
         self.assertIn('19.230, 72.850', shim['note'])

@@ -1,38 +1,70 @@
 import csv
 import json
+import math
 
 from django.test import SimpleTestCase
 
 from features.registry import service
 
+# the hand checked rows from before the Western line was added: (id, name, symbols)
+ORIGINAL_21 = [
+    ('jj', 'JJ Hospital', 'PPNP'),
+    ('kem', 'KEM Hospital', 'PNPY'),
+    ('sion', 'Lokmanya Tilak (Sion)', 'PPNP'),
+    ('cooper', 'Dr R N Cooper', 'YYNP'),
+    ('hbt', 'HBT Trauma Care', 'NPNN'),
+    ('bhagwati', 'Bhagwati Hospital', 'NNNN'),
+    ('rajawadi', 'Rajawadi', 'PPNN'),
+    ('fortis', 'Fortis Mulund', 'YPPP'),
+    ('lilavati', 'Lilavati', 'YYPP'),
+    ('hinduja', 'Hinduja', 'YYNP'),
+    ('shatabdi', 'Shatabdi (Kandivali)', 'PNNN'),
+    ('kokilaben', 'Kokilaben', 'YYYP'),
+    ('bhabha', 'Bhabha (Bandra)', 'PPPP'),
+    ('sevenhills', 'Seven Hills', 'YNYP'),
+    ('hiranandani', 'Hiranandani Powai', 'YPPP'),
+    ('zen', 'Zen Chembur', 'YNYN'),
+    ('holyfamily', 'Holy Family Bandra', 'PPYY'),
+    ('nair', 'BYL Nair', 'PPPP'),
+    ('bombay', 'Bombay Hospital', 'PPYP'),
+    ('jaslok', 'Jaslok', 'PPYP'),
+    ('reliance', 'Reliance Foundation', 'YYYP'),
+]
+
 
 class RegistryTests(SimpleTestCase):
-    def test_21_hospitals_in_matrix_order_with_contract_ids(self):
-        self.assertEqual(service.hospital_ids(),
-                         ['jj', 'kem', 'sion', 'cooper', 'hbt', 'bhagwati', 'rajawadi', 'fortis', 'lilavati', 'hinduja',
-                          'shatabdi', 'kokilaben', 'bhabha', 'sevenhills', 'hiranandani', 'zen', 'holyfamily', 'nair',
-                          'bombay', 'jaslok', 'reliance'])
+    def test_original_21_keep_ids_names_and_symbols(self):
+        with open(service.DATA / 'registry.csv', newline='', encoding='utf-8') as f:
+            rows = [(r['slug'], r['hospital'], r['sym']) for r in csv.DictReader(f)]
+        self.assertEqual(rows[:21], ORIGINAL_21)
+
+    def test_no_two_hospitals_share_a_spot(self):
+        hs = service.hospitals()
+        for i, a in enumerate(hs):
+            for b in hs[i + 1:]:
+                metres = math.hypot(a['lat'] - b['lat'], (a['lon'] - b['lon']) * math.cos(math.radians(a['lat']))) * 111000
+                self.assertGreaterEqual(metres, 30, (a['id'], b['id']))
 
     def test_every_row_has_source_url_slug_sym_and_mumbai_coordinates(self):
         hs = service.hospitals()
-        self.assertEqual(len(hs), 21)
-        self.assertEqual(len({h['id'] for h in hs}), 21, 'slugs must be unique')
+        self.assertEqual(len(hs), 70)
+        self.assertEqual(len({h['id'] for h in hs}), 70, 'slugs must be unique')
         for h in hs:
             self.assertGreaterEqual(len(h['source_urls']), 1, h['id'])
             for u in h['source_urls']:
                 self.assertTrue(u.startswith('http'), (h['id'], u))
-            self.assertTrue(18.89 <= h['lat'] <= 19.28, h['id'])
-            self.assertTrue(72.77 <= h['lon'] <= 72.99, h['id'])
+        outside = [h['id'] for h in hs if not (18.89 <= h['lat'] <= 19.47 and 72.77 <= h['lon'] <= 72.99)]
+        self.assertEqual(outside, [], 'hospitals placed outside Mumbai to Virar')
         with open(service.DATA / 'registry.csv', newline='', encoding='utf-8') as f:
             for row in csv.DictReader(f):
                 self.assertRegex(row['sym'], r'^[YPN]{4}$', row['slug'])
-                self.assertRegex(row['slug'], r'^[a-z]+$')
+                self.assertRegex(row['slug'], r'^[a-z0-9]+(-[a-z0-9]+)*$')
 
     def test_registry_names_match_osrm_matrix_names_in_order(self):
         matrix = json.loads((service.DATA / 'osrm_matrix.json').read_text(encoding='utf-8'))
         self.assertEqual([h['name'] for h in service.hospitals()], matrix['hospitals'])
-        self.assertEqual(len(matrix['origin_to_hosp_s'][0]), 21)
-        self.assertEqual(len(matrix['origins']), 189)
+        self.assertEqual(len(matrix['origin_to_hosp_s'][0]), 70)
+        self.assertEqual(len(matrix['origins']), 201)
         for name in matrix['hospitals']:
             self.assertEqual(service.name(service.id_for_name(name)), name)
 
@@ -53,7 +85,7 @@ class RegistryTests(SimpleTestCase):
         self.assertEqual(r.status_code, 200)
         body = r.json()
         self.assertIs(body['simulated'], False)
-        self.assertEqual(len(body['hospitals']), 21)
+        self.assertEqual(len(body['hospitals']), 70)
         h = body['hospitals'][0]
         for k, t in dict(id=str, name=str, area=str, owner=str, lat=float, lon=float, mcgm_beds=int, services=dict,
                          evidence_level=str, source_urls=list, notes=str).items():

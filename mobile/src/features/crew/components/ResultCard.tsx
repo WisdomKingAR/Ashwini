@@ -20,7 +20,7 @@ type Props = {
   onRerank?: () => void;
   onRefused?: () => void;
   floodMode?: boolean;
-  destination?: { lat: number; lon: number };
+  destination?: { lat: number; lon: number; evidence_level?: string };
 };
 
 // no origin: Google Maps starts from the phone's own location and applies its live traffic
@@ -67,6 +67,9 @@ export function ResultCard({ result, best = false, sendState, replyState, onSend
         </View>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: space['4'], alignItems: 'center' }}>
           <EvidenceMark evidence={result.evidence} showLabel />
+          {destination?.evidence_level?.startsWith('web check:') ? (
+            <Text variant="caption" tone="muted">Web check, not phoned</Text>
+          ) : null}
           <Text variant="caption" tone={result.within_budget ? 'ready' : 'alert'} weight="bold">
             {result.within_budget ? 'Within time limit' : 'Over time limit'}
           </Text>

@@ -130,12 +130,21 @@ export interface Excluded {
   reason: string;
 }
 
+export interface MoreCapable {
+  hospital_id: string;
+  name: string;
+  rank: number;
+  off_duty: boolean;
+}
+
 export interface MatchResponse {
   simulated: boolean;
   request: MatchRequest;
   budget_min: number;
   clock_gate: ClockGate;
   results: MatchResult[];
+  /** Hospitals that can also treat the case, ranked below the listed ones. */
+  more?: MoreCapable[];
   excluded: Excluded[];
   flood_mode?: boolean;
 }

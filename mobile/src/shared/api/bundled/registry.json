@@ -634,7 +634,7 @@
     "https://holyfamilyhospital.in/emergency-critical-care",
     "https://holyfamilyhospital.in/speciality/neurosurgery"
    ],
-   "notes": "MCGM row: Holy Family Hospital, Hill Road Bandra West, 232 beds. Header and footer emergency numbers differ (022-62670370 vs 022-62670366). Cath lab 24x7 not stated. Pages fetched via summarising tool so quotes are paraphrase level. Re-check 20 Dec: page supports 24/7 rapid response and critical care, not a 24/7 emergency department, so ER is partial."
+   "notes": "MCGM row: Holy Family Hospital, Hill Road Bandra West, 232 beds. Header and footer emergency numbers differ (022-62670370 vs 022-62670366). Cath lab 24x7 not stated. Pages fetched via summarising tool so quotes are paraphrase level. Re-check 19 Dec: page supports 24/7 rapid response and critical care, not a 24/7 emergency department, so ER is partial."
   },
   {
    "id": "nair",
@@ -713,7 +713,7 @@
     "https://www.bombayhospital.com/about-us.php",
     "https://bombayhospital.com/critical-care-medicine.php"
    ],
-   "notes": "MCGM file says 732 beds (matched by name, ward A); hospital about page says 500 and aggregators give 500 to 830. The emergency page body has only the title as the 24/7 statement. Wikipedia infobox reportedly says no emergency department (seen only in a search summary, not read). bombayhospital.com/services/ returned 404. Re-check 20 Dec: only the page title says 24/7 emergency; the body text does not. ER is partial. A Wikipedia summary reportedly says no emergency department (not read)."
+   "notes": "MCGM file says 732 beds (matched by name, ward A); hospital about page says 500 and aggregators give 500 to 830. The emergency page body has only the title as the 24/7 statement. Wikipedia infobox reportedly says no emergency department (seen only in a search summary, not read). bombayhospital.com/services/ returned 404. Re-check 19 Dec: only the page title says 24/7 emergency; the body text does not. ER is partial. A Wikipedia summary reportedly says no emergency department (not read)."
   },
   {
    "id": "jaslok",
@@ -754,7 +754,7 @@
     "https://jaslokhospital.net/about-jaslok",
     "https://jaslokhospital.net/home/procedure/acute-stemi-pathway"
    ],
-   "notes": "MCGM file says 448 beds (matched by name, ward D); official about page says 350. The STEMI pathway page does not state cath lab 24x7. The cath lab 24x7 inference rests on the cardiology page 'cardiac team round-the-clock'. Emergency number on site is 080 623 44444 (a Bengaluru style number, odd for Mumbai; unverified). Re-check 20 Dec: 24X7 wording sits on the critical care page, not a casualty page. ER is partial."
+   "notes": "MCGM file says 448 beds (matched by name, ward D); official about page says 350. The STEMI pathway page does not state cath lab 24x7. The cath lab 24x7 inference rests on the cardiology page 'cardiac team round-the-clock'. Emergency number on site is 080 623 44444 (a Bengaluru style number, odd for Mumbai; unverified). Re-check 19 Dec: 24X7 wording sits on the critical care page, not a casualty page. ER is partial."
   },
   {
    "id": "reliance",
@@ -793,6 +793,1804 @@
     "https://www.rfhospital.org/care-centres/neuro-sciences/neuro-surgery"
    ],
    "notes": "MCGM file matched 'Sir H N Reliance Hospital, Girgaon' with 10 beds, which looks stale or wrong; directories and Reliance Foundation say about 345 to 360 beds, not confirmed on a page I read. Do not use 10 for simulation capacity without a decision. Wording of two quotes comes from a fetch helper's summary. MCGM list shows 10 beds for this hospital, which looks wrong, so beds are shown as not listed."
+  },
+  {
+   "id": "k-k",
+   "name": "K & K Super Speciality Hospital",
+   "area": "Nallasopara",
+   "owner": "Private",
+   "lat": 19.415,
+   "lon": 72.828,
+   "mcgm_beds": 0,
+   "services": {
+    "er": {
+     "evidence": "stated",
+     "symbol": "●",
+     "text": "stated: round the clock emergency care"
+    },
+    "trauma": {
+     "evidence": "not_found",
+     "symbol": "○",
+     "text": "unknown"
+    },
+    "cath": {
+     "evidence": "not_found",
+     "symbol": "○",
+     "text": "unknown"
+    },
+    "neuro": {
+     "evidence": "partial",
+     "symbol": "◐",
+     "text": "partial: neurosurgery in speciality list"
+    }
+   },
+   "evidence_level": "web check: own or official pages read by an AI assistant, not phoned",
+   "source_urls": [
+    "https://kksuperspecialityhospital.com/"
+   ],
+   "notes": "Location approximate."
+  },
+  {
+   "id": "saifee",
+   "name": "Saifee Hospital",
+   "area": "Charni Road",
+   "owner": "Private",
+   "lat": 18.952521,
+   "lon": 72.818195,
+   "mcgm_beds": 0,
+   "services": {
+    "er": {
+     "evidence": "not_found",
+     "symbol": "○",
+     "text": "unknown"
+    },
+    "trauma": {
+     "evidence": "not_found",
+     "symbol": "○",
+     "text": "unknown"
+    },
+    "cath": {
+     "evidence": "partial",
+     "symbol": "◐",
+     "text": "partial: cath lab mentioned, emergency angioplasty not stated"
+    },
+    "neuro": {
+     "evidence": "partial",
+     "symbol": "◐",
+     "text": "partial: neurosurgeons only in consultant list"
+    }
+   },
+   "evidence_level": "web check: own or official pages read by an AI assistant, not phoned",
+   "source_urls": [
+    "https://saifeehospital.com/facility.html",
+    "https://saifeehospital.com"
+   ],
+   "notes": ""
+  },
+  {
+   "id": "conwest-jain-clinic",
+   "name": "Conwest Jain Clinic",
+   "area": "Girgaon",
+   "owner": "Private",
+   "lat": 18.9547,
+   "lon": 72.8211,
+   "mcgm_beds": 0,
+   "services": {
+    "er": {
+     "evidence": "stated",
+     "symbol": "●",
+     "text": "stated: casualty open 24/7"
+    },
+    "trauma": {
+     "evidence": "partial",
+     "symbol": "◐",
+     "text": "partial: casualty page lists trauma care for fractures, burns, minor injuries"
+    },
+    "cath": {
+     "evidence": "not_found",
+     "symbol": "○",
+     "text": "unknown"
+    },
+    "neuro": {
+     "evidence": "partial",
+     "symbol": "◐",
+     "text": "partial: menu list only"
+    }
+   },
+   "evidence_level": "web check: own or official pages read by an AI assistant, not phoned",
+   "source_urls": [
+    "https://cmjhospital.in/casualty/",
+    "https://cmjhospital.in"
+   ],
+   "notes": ""
+  },
+  {
+   "id": "bhatia",
+   "name": "Bhatia Hospital",
+   "area": "Tardeo",
+   "owner": "Private",
+   "lat": 18.965677,
+   "lon": 72.813509,
+   "mcgm_beds": 0,
+   "services": {
+    "er": {
+     "evidence": "stated",
+     "symbol": "●",
+     "text": "stated: 24x7 emergency number"
+    },
+    "trauma": {
+     "evidence": "partial",
+     "symbol": "◐",
+     "text": "partial: neurotrauma care bullet only"
+    },
+    "cath": {
+     "evidence": "stated",
+     "symbol": "●",
+     "text": "stated: catheterization lab"
+    },
+    "neuro": {
+     "evidence": "stated",
+     "symbol": "●",
+     "text": "stated: neurosurgery department with emergency surgery"
+    }
+   },
+   "evidence_level": "web check: own or official pages read by an AI assistant, not phoned",
+   "source_urls": [
+    "https://www.bhatiahospital.org/",
+    "https://www.bhatiahospital.org/speciality-details/neuro-surgery",
+    "https://www.bhatiahospital.org/speciality-details/cardiology"
+   ],
+   "notes": ""
+  },
+  {
+   "id": "b-d-petit",
+   "name": "B D Petit Parsee",
+   "area": "Kemps Corner",
+   "owner": "Private",
+   "lat": 18.968633,
+   "lon": 72.805548,
+   "mcgm_beds": 0,
+   "services": {
+    "er": {
+     "evidence": "stated",
+     "symbol": "●",
+     "text": "stated: casualty under 24 hour services"
+    },
+    "trauma": {
+     "evidence": "not_found",
+     "symbol": "○",
+     "text": "unknown"
+    },
+    "cath": {
+     "evidence": "not_found",
+     "symbol": "○",
+     "text": "unknown"
+    },
+    "neuro": {
+     "evidence": "partial",
+     "symbol": "◐",
+     "text": "partial: menu list only"
+    }
+   },
+   "evidence_level": "web check: own or official pages read by an AI assistant, not phoned",
+   "source_urls": [
+    "https://bdpetitparseegeneralhospital.org/24-hours-services/",
+    "https://bdpetitparseegeneralhospital.org/facilities/"
+   ],
+   "notes": ""
+  },
+  {
+   "id": "jagjivan-ram-railway",
+   "name": "Jagjivan Ram Railway",
+   "area": "Mumbai Central",
+   "owner": "Govt",
+   "lat": 18.9704,
+   "lon": 72.8241,
+   "mcgm_beds": 342,
+   "services": {
+    "er": {
+     "evidence": "not_found",
+     "symbol": "○",
+     "text": "unknown"
+    },
+    "trauma": {
+     "evidence": "not_found",
+     "symbol": "○",
+     "text": "unknown"
+    },
+    "cath": {
+     "evidence": "partial",
+     "symbol": "◐",
+     "text": "partial: search summary of WR brochure mentions cardiac procedures and cath lab technicians"
+    },
+    "neuro": {
+     "evidence": "not_found",
+     "symbol": "○",
+     "text": "unknown"
+    }
+   },
+   "evidence_level": "web check: own or official pages read by an AI assistant, not phoned",
+   "source_urls": [
+    "https://wr.indianrailways.gov.in/uploads/files/1743058625263-JRH%20Brochure%202025%20C.pdf"
+   ],
+   "notes": ""
+  },
+  {
+   "id": "breach-candy",
+   "name": "Breach Candy",
+   "area": "Breach Candy",
+   "owner": "Private",
+   "lat": 18.972566,
+   "lon": 72.804268,
+   "mcgm_beds": 0,
+   "services": {
+    "er": {
+     "evidence": "stated",
+     "symbol": "●",
+     "text": "stated: own emergency department, round the clock emergency angioplasty"
+    },
+    "trauma": {
+     "evidence": "not_found",
+     "symbol": "○",
+     "text": "unknown"
+    },
+    "cath": {
+     "evidence": "stated",
+     "symbol": "●",
+     "text": "stated: cardiac catheterisation laboratory"
+    },
+    "neuro": {
+     "evidence": "partial",
+     "symbol": "◐",
+     "text": "partial: neurosurgery listed, emergency cover not stated"
+    }
+   },
+   "evidence_level": "web check: own or official pages read by an AI assistant, not phoned",
+   "source_urls": [
+    "https://breachcandyhospital.org/index.php/cardiology-and-cardio-thoracic",
+    "https://breachcandyhospital.org/index.php/neuro-surgery"
+   ],
+   "notes": ""
+  },
+  {
+   "id": "wockhardt-mumbai-central",
+   "name": "Wockhardt Mumbai Central",
+   "area": "Mumbai Central",
+   "owner": "Private",
+   "lat": 18.974296,
+   "lon": 72.821972,
+   "mcgm_beds": 0,
+   "services": {
+    "er": {
+     "evidence": "partial",
+     "symbol": "◐",
+     "text": "partial: chain template text on branch booking page"
+    },
+    "trauma": {
+     "evidence": "partial",
+     "symbol": "◐",
+     "text": "partial: chain template text"
+    },
+    "cath": {
+     "evidence": "not_found",
+     "symbol": "○",
+     "text": "unknown"
+    },
+    "neuro": {
+     "evidence": "partial",
+     "symbol": "◐",
+     "text": "partial: menu style list"
+    }
+   },
+   "evidence_level": "web check: own or official pages read by an AI assistant, not phoned",
+   "source_urls": [
+    "https://wockhardthospitals.com/mumbai-central/appointment"
+   ],
+   "notes": "Location approximate."
+  },
+  {
+   "id": "gleneagles-parel",
+   "name": "Gleneagles Parel",
+   "area": "Parel",
+   "owner": "Private",
+   "lat": 18.999443,
+   "lon": 72.840501,
+   "mcgm_beds": 0,
+   "services": {
+    "er": {
+     "evidence": "stated",
+     "symbol": "●",
+     "text": "stated: 24/7 emergency department"
+    },
+    "trauma": {
+     "evidence": "stated",
+     "symbol": "●",
+     "text": "stated: trauma care in 24/7 emergency department"
+    },
+    "cath": {
+     "evidence": "stated",
+     "symbol": "●",
+     "text": "stated: 24x7 cath lab"
+    },
+    "neuro": {
+     "evidence": "stated",
+     "symbol": "●",
+     "text": "stated: director of neurosurgery and neuro surgery programme on branch page"
+    }
+   },
+   "evidence_level": "web check: own or official pages read by an AI assistant, not phoned",
+   "source_urls": [
+    "https://www.gleneagleshospitals.co.in/mumbai/parel"
+   ],
+   "notes": ""
+  },
+  {
+   "id": "shushrusha",
+   "name": "Shushrusha Hospital",
+   "area": "Dadar",
+   "owner": "Private",
+   "lat": 19.023351,
+   "lon": 72.837828,
+   "mcgm_beds": 0,
+   "services": {
+    "er": {
+     "evidence": "stated",
+     "symbol": "●",
+     "text": "stated: emergency medical services 24 hours"
+    },
+    "trauma": {
+     "evidence": "not_found",
+     "symbol": "○",
+     "text": "unknown"
+    },
+    "cath": {
+     "evidence": "stated",
+     "symbol": "●",
+     "text": "stated: cardiac care center with cath lab"
+    },
+    "neuro": {
+     "evidence": "partial",
+     "symbol": "◐",
+     "text": "partial: neuro surgeons in consultant list"
+    }
+   },
+   "evidence_level": "web check: own or official pages read by an AI assistant, not phoned",
+   "source_urls": [
+    "https://shushrushahospital.org/medical-emergency-services/",
+    "https://shushrushahospital.org/"
+   ],
+   "notes": ""
+  },
+  {
+   "id": "s-l-raheja",
+   "name": "S L Raheja (Fortis)",
+   "area": "Mahim",
+   "owner": "Private",
+   "lat": 19.040663,
+   "lon": 72.846604,
+   "mcgm_beds": 0,
+   "services": {
+    "er": {
+     "evidence": "partial",
+     "symbol": "◐",
+     "text": "partial: Fortis and listing text in search summary, site refused fetch (403)"
+    },
+    "trauma": {
+     "evidence": "partial",
+     "symbol": "◐",
+     "text": "partial: Emergency and Trauma department in search summary"
+    },
+    "cath": {
+     "evidence": "partial",
+     "symbol": "◐",
+     "text": "partial: cath lab in search summary"
+    },
+    "neuro": {
+     "evidence": "partial",
+     "symbol": "◐",
+     "text": "partial: neurosurgery page seen only in search results"
+    }
+   },
+   "evidence_level": "web check: own or official pages read by an AI assistant, not phoned",
+   "source_urls": [
+    "https://www.fortishealthcare.com/location/s-l-raheja-hospital-mumbai",
+    "https://www.fortishealthcare.com/specialities/hospital/neurosurgery-30/s-l-raheja-hospital-mumbai",
+    "https://fortishealthcare.com/specialities/hospital/emergency-and-trauma-11/s-l-raheja-hospital-mumbai"
+   ],
+   "notes": "Location approximate."
+  },
+  {
+   "id": "guru-nanak",
+   "name": "Guru Nanak Hospital",
+   "area": "Bandra East",
+   "owner": "Private",
+   "lat": 19.059508,
+   "lon": 72.85267,
+   "mcgm_beds": 0,
+   "services": {
+    "er": {
+     "evidence": "stated",
+     "symbol": "●",
+     "text": "stated: round the clock emergency medicine department"
+    },
+    "trauma": {
+     "evidence": "stated",
+     "symbol": "●",
+     "text": "stated: handles poly trauma and mass casualties"
+    },
+    "cath": {
+     "evidence": "partial",
+     "symbol": "◐",
+     "text": "partial: cath lab mentioned, emergency angioplasty not stated"
+    },
+    "neuro": {
+     "evidence": "not_found",
+     "symbol": "○",
+     "text": "unknown"
+    }
+   },
+   "evidence_level": "web check: own or official pages read by an AI assistant, not phoned",
+   "source_urls": [
+    "https://www.gurunanakhospital.com/emergency-trauma.php",
+    "https://www.gurunanakhospital.com/bsm-cardiac-centre.php"
+   ],
+   "notes": ""
+  },
+  {
+   "id": "asian-heart",
+   "name": "Asian Heart Institute",
+   "area": "BKC",
+   "owner": "Private",
+   "lat": 19.06536,
+   "lon": 72.86088,
+   "mcgm_beds": 0,
+   "services": {
+    "er": {
+     "evidence": "stated",
+     "symbol": "●",
+     "text": "stated: 24x7 emergency (heart focused hospital)"
+    },
+    "trauma": {
+     "evidence": "not_found",
+     "symbol": "○",
+     "text": "unknown"
+    },
+    "cath": {
+     "evidence": "stated",
+     "symbol": "●",
+     "text": "stated: cardiac catheterisation laboratory"
+    },
+    "neuro": {
+     "evidence": "not_found",
+     "symbol": "○",
+     "text": "unknown"
+    }
+   },
+   "evidence_level": "web check: own or official pages read by an AI assistant, not phoned",
+   "source_urls": [
+    "https://asianheartinstitute.org",
+    "https://asianheartinstitute.org/critical-care-services/",
+    "https://asianheartinstitute.org/consulting/cardiology/"
+   ],
+   "notes": ""
+  },
+  {
+   "id": "hinduja-khar",
+   "name": "Hinduja Khar",
+   "area": "Khar",
+   "owner": "Private",
+   "lat": 19.068151,
+   "lon": 72.832247,
+   "mcgm_beds": 0,
+   "services": {
+    "er": {
+     "evidence": "stated",
+     "symbol": "●",
+     "text": "stated: round the clock emergency department"
+    },
+    "trauma": {
+     "evidence": "not_found",
+     "symbol": "○",
+     "text": "unknown"
+    },
+    "cath": {
+     "evidence": "partial",
+     "symbol": "◐",
+     "text": "partial: third party directory seen only in search summary"
+    },
+    "neuro": {
+     "evidence": "partial",
+     "symbol": "◐",
+     "text": "partial: neurosurgery listed, emergency cover not stated"
+    }
+   },
+   "evidence_level": "web check: own or official pages read by an AI assistant, not phoned",
+   "source_urls": [
+    "https://khar.hindujahospital.com/speciality/emergency/",
+    "https://khar.hindujahospital.com/speciality/centre-neuro-care/"
+   ],
+   "notes": "Location approximate."
+  },
+  {
+   "id": "v-n-desai",
+   "name": "V N Desai",
+   "area": "Santacruz East",
+   "owner": "Municipal",
+   "lat": 19.078633,
+   "lon": 72.845048,
+   "mcgm_beds": 0,
+   "services": {
+    "er": {
+     "evidence": "partial",
+     "symbol": "◐",
+     "text": "partial: official RTI manual lists Casualty, no 24x7 statement"
+    },
+    "trauma": {
+     "evidence": "not_found",
+     "symbol": "○",
+     "text": "unknown"
+    },
+    "cath": {
+     "evidence": "not_found",
+     "symbol": "○",
+     "text": "unknown"
+    },
+    "neuro": {
+     "evidence": "not_found",
+     "symbol": "○",
+     "text": "unknown"
+    }
+   },
+   "evidence_level": "web check: own or official pages read by an AI assistant, not phoned",
+   "source_urls": [
+    "https://www.mcgm.gov.in/irj/go/km/docs/documents/MCGM%20Department%20List/V.%20N.%20Desai%20Municipal%20General%20Hospital/RTI%20Manuals/VNDesai_Hospital_RTI_E02.pdf"
+   ],
+   "notes": ""
+  },
+  {
+   "id": "nanavati-max",
+   "name": "Nanavati Max",
+   "area": "Vile Parle West",
+   "owner": "Private",
+   "lat": 19.099588,
+   "lon": 72.839435,
+   "mcgm_beds": 0,
+   "services": {
+    "er": {
+     "evidence": "partial",
+     "symbol": "◐",
+     "text": "partial: search summary of own A&E page, site refused fetch (403)"
+    },
+    "trauma": {
+     "evidence": "partial",
+     "symbol": "◐",
+     "text": "partial: search summary of own pages (A&E, Trauma Care Unit), not read"
+    },
+    "cath": {
+     "evidence": "partial",
+     "symbol": "◐",
+     "text": "partial: search summary of own cath lab mention, not read"
+    },
+    "neuro": {
+     "evidence": "partial",
+     "symbol": "◐",
+     "text": "partial: search summary of own neurosurgeon profiles, not read"
+    }
+   },
+   "evidence_level": "web check: own or official pages read by an AI assistant, not phoned",
+   "source_urls": [
+    "https://www.nanavatimaxhospital.org/our-specialities/accident-and-emergency",
+    "https://www.nanavatimaxhospital.org/our-specialities",
+    "https://www.nanavatimaxhospital.org/our-specialities/invasive-interventional-cardiology",
+    "https://www.nanavatimaxhospital.org/doctor/rajan-shah"
+   ],
+   "notes": "Location approximate."
+  },
+  {
+   "id": "sujay",
+   "name": "Sujay Hospital",
+   "area": "Juhu",
+   "owner": "Private",
+   "lat": 19.116234,
+   "lon": 72.833963,
+   "mcgm_beds": 0,
+   "services": {
+    "er": {
+     "evidence": "not_found",
+     "symbol": "○",
+     "text": "unknown"
+    },
+    "trauma": {
+     "evidence": "not_found",
+     "symbol": "○",
+     "text": "unknown"
+    },
+    "cath": {
+     "evidence": "not_found",
+     "symbol": "○",
+     "text": "unknown"
+    },
+    "neuro": {
+     "evidence": "partial",
+     "symbol": "◐",
+     "text": "partial: neurosurgery listed, emergency cover not stated"
+    }
+   },
+   "evidence_level": "web check: own or official pages read by an AI assistant, not phoned",
+   "source_urls": [
+    "https://www.sujayhospital.com/neurology"
+   ],
+   "notes": ""
+  },
+  {
+   "id": "criticare-asia-andheri",
+   "name": "CritiCare Asia Andheri",
+   "area": "Andheri",
+   "owner": "Private",
+   "lat": 19.117302,
+   "lon": 72.850634,
+   "mcgm_beds": 0,
+   "services": {
+    "er": {
+     "evidence": "partial",
+     "symbol": "◐",
+     "text": "partial: chain wide 24/7 text"
+    },
+    "trauma": {
+     "evidence": "partial",
+     "symbol": "◐",
+     "text": "partial: chain wide trauma centre text"
+    },
+    "cath": {
+     "evidence": "not_found",
+     "symbol": "○",
+     "text": "unknown"
+    },
+    "neuro": {
+     "evidence": "partial",
+     "symbol": "◐",
+     "text": "partial: chain wide treatment menu"
+    }
+   },
+   "evidence_level": "web check: own or official pages read by an AI assistant, not phoned",
+   "source_urls": [
+    "https://www.criticareasiahospital.com/emergency",
+    "https://www.criticareasiahospital.com/hospitals/andheri-east"
+   ],
+   "notes": "Location approximate."
+  },
+  {
+   "id": "holy-spirit",
+   "name": "Holy Spirit",
+   "area": "Andheri East",
+   "owner": "Private",
+   "lat": 19.128466,
+   "lon": 72.866258,
+   "mcgm_beds": 0,
+   "services": {
+    "er": {
+     "evidence": "stated",
+     "symbol": "●",
+     "text": "stated: 24x7x365 emergency department"
+    },
+    "trauma": {
+     "evidence": "stated",
+     "symbol": "●",
+     "text": "stated: dedicated trauma centre, round the clock emergency and trauma care"
+    },
+    "cath": {
+     "evidence": "stated",
+     "symbol": "●",
+     "text": "stated: cath lab and hybrid cath lab"
+    },
+    "neuro": {
+     "evidence": "partial",
+     "symbol": "◐",
+     "text": "partial: neurosurgery listed, emergency cover not stated"
+    }
+   },
+   "evidence_level": "web check: own or official pages read by an AI assistant, not phoned",
+   "source_urls": [
+    "https://holyspirithospital.org/services/ed/",
+    "https://holyspirithospital.org/departments/cardiology/",
+    "https://holyspirithospital.org/departments/neuro-surgery/"
+   ],
+   "notes": ""
+  },
+  {
+   "id": "srv-goregaon",
+   "name": "SRV Goregaon",
+   "area": "Goregaon West",
+   "owner": "Private",
+   "lat": 19.158991,
+   "lon": 72.849227,
+   "mcgm_beds": 0,
+   "services": {
+    "er": {
+     "evidence": "stated",
+     "symbol": "●",
+     "text": "stated: 24x7 accident and emergency"
+    },
+    "trauma": {
+     "evidence": "partial",
+     "symbol": "◐",
+     "text": "partial: traumatic injuries mentioned on neurosurgery page"
+    },
+    "cath": {
+     "evidence": "partial",
+     "symbol": "◐",
+     "text": "partial: cath lab mentioned, emergency angioplasty not stated"
+    },
+    "neuro": {
+     "evidence": "partial",
+     "symbol": "◐",
+     "text": "partial: neurosurgery listed, emergency cover not stated"
+    }
+   },
+   "evidence_level": "web check: own or official pages read by an AI assistant, not phoned",
+   "source_urls": [
+    "https://srvhospitals.com/srv-goregaon/",
+    "https://srvhospitals.com/neuro-surgery/"
+   ],
+   "notes": ""
+  },
+  {
+   "id": "kapadia",
+   "name": "Kapadia Multispeciality",
+   "area": "Goregaon West",
+   "owner": "Private",
+   "lat": 19.1631,
+   "lon": 72.8435,
+   "mcgm_beds": 0,
+   "services": {
+    "er": {
+     "evidence": "stated",
+     "symbol": "●",
+     "text": "stated: 24x7 accident and emergency"
+    },
+    "trauma": {
+     "evidence": "stated",
+     "symbol": "●",
+     "text": "stated: trauma and road accident care 24x7"
+    },
+    "cath": {
+     "evidence": "not_found",
+     "symbol": "○",
+     "text": "unknown"
+    },
+    "neuro": {
+     "evidence": "not_found",
+     "symbol": "○",
+     "text": "unknown"
+    }
+   },
+   "evidence_level": "web check: own or official pages read by an AI assistant, not phoned",
+   "source_urls": [
+    "https://kapadiahospital.com",
+    "https://kapadiahospital.com/service/accidents-&-emergency.php"
+   ],
+   "notes": ""
+  },
+  {
+   "id": "m-w-desai",
+   "name": "M W Desai",
+   "area": "Malad East",
+   "owner": "Municipal",
+   "lat": 19.178433,
+   "lon": 72.851105,
+   "mcgm_beds": 180,
+   "services": {
+    "er": {
+     "evidence": "partial",
+     "symbol": "◐",
+     "text": "partial: official RTI manual lists Emergency OPD only"
+    },
+    "trauma": {
+     "evidence": "not_found",
+     "symbol": "○",
+     "text": "unknown"
+    },
+    "cath": {
+     "evidence": "not_found",
+     "symbol": "○",
+     "text": "unknown"
+    },
+    "neuro": {
+     "evidence": "not_found",
+     "symbol": "○",
+     "text": "unknown"
+    }
+   },
+   "evidence_level": "web check: own or official pages read by an AI assistant, not phoned",
+   "source_urls": [
+    "https://portal.mcgm.gov.in/irj/go/km/docs/documents/MCGM%20Department%20List/MW%20Desai%20Municipal%20General%20Hospital/RTI%20Manuals/MW_Desai_Mun_Gen_Hosp_RTI_E01.pdf"
+   ],
+   "notes": ""
+  },
+  {
+   "id": "suchak",
+   "name": "Suchak Hospital",
+   "area": "Malad East",
+   "owner": "Private",
+   "lat": 19.188806,
+   "lon": 72.850167,
+   "mcgm_beds": 0,
+   "services": {
+    "er": {
+     "evidence": "stated",
+     "symbol": "●",
+     "text": "stated: 24 hour emergency"
+    },
+    "trauma": {
+     "evidence": "stated",
+     "symbol": "●",
+     "text": "stated: trauma care department"
+    },
+    "cath": {
+     "evidence": "not_found",
+     "symbol": "○",
+     "text": "unknown"
+    },
+    "neuro": {
+     "evidence": "stated",
+     "symbol": "●",
+     "text": "stated: neurosurgery service with neurosurgeons"
+    }
+   },
+   "evidence_level": "web check: own or official pages read by an AI assistant, not phoned",
+   "source_urls": [
+    "https://www.suchakhospital.com/",
+    "https://www.suchakhospital.com/trauma-care/",
+    "https://www.suchakhospital.com/neuro-surgery/"
+   ],
+   "notes": ""
+  },
+  {
+   "id": "thunga-malad",
+   "name": "Thunga Hospital Malad",
+   "area": "Malad West",
+   "owner": "Private",
+   "lat": 19.1952,
+   "lon": 72.8462,
+   "mcgm_beds": 0,
+   "services": {
+    "er": {
+     "evidence": "partial",
+     "symbol": "◐",
+     "text": "partial: A&E in menu, 24/7 text is group home page"
+    },
+    "trauma": {
+     "evidence": "not_found",
+     "symbol": "○",
+     "text": "unknown"
+    },
+    "cath": {
+     "evidence": "stated",
+     "symbol": "●",
+     "text": "stated: cathlab shown in Malad infrastructure"
+    },
+    "neuro": {
+     "evidence": "partial",
+     "symbol": "◐",
+     "text": "partial: Brain and Spine menu item"
+    }
+   },
+   "evidence_level": "web check: own or official pages read by an AI assistant, not phoned",
+   "source_urls": [
+    "https://thungahospital.com/malad.html",
+    "https://thungahospital.com"
+   ],
+   "notes": ""
+  },
+  {
+   "id": "dna",
+   "name": "DNA Multispeciality",
+   "area": "Malad East",
+   "owner": "Private",
+   "lat": 19.200521,
+   "lon": 72.871437,
+   "mcgm_beds": 0,
+   "services": {
+    "er": {
+     "evidence": "partial",
+     "symbol": "◐",
+     "text": "partial: emergency phone number only"
+    },
+    "trauma": {
+     "evidence": "partial",
+     "symbol": "◐",
+     "text": "partial: menu item Emergency And Trauma"
+    },
+    "cath": {
+     "evidence": "partial",
+     "symbol": "◐",
+     "text": "partial: generic cath lab text on a doctor page"
+    },
+    "neuro": {
+     "evidence": "not_found",
+     "symbol": "○",
+     "text": "unknown"
+    }
+   },
+   "evidence_level": "web check: own or official pages read by an AI assistant, not phoned",
+   "source_urls": [
+    "https://dnahospital.in",
+    "https://dnahospital.in/specialities/cardiology/"
+   ],
+   "notes": ""
+  },
+  {
+   "id": "shreejii",
+   "name": "Shreejii Hospital",
+   "area": "Kandivali East",
+   "owner": "Private",
+   "lat": 19.201197,
+   "lon": 72.866981,
+   "mcgm_beds": 0,
+   "services": {
+    "er": {
+     "evidence": "not_found",
+     "symbol": "○",
+     "text": "unknown"
+    },
+    "trauma": {
+     "evidence": "not_found",
+     "symbol": "○",
+     "text": "unknown"
+    },
+    "cath": {
+     "evidence": "not_found",
+     "symbol": "○",
+     "text": "unknown"
+    },
+    "neuro": {
+     "evidence": "partial",
+     "symbol": "◐",
+     "text": "partial: neurosurgery listed, emergency cover not stated"
+    }
+   },
+   "evidence_level": "web check: own or official pages read by an AI assistant, not phoned",
+   "source_urls": [
+    "https://shreejiihospital.com/specialities/neurosurgery"
+   ],
+   "notes": "Location approximate."
+  },
+  {
+   "id": "seven-star",
+   "name": "Seven Star Hospital",
+   "area": "Kandivali East",
+   "owner": "Private",
+   "lat": 19.211972,
+   "lon": 72.866988,
+   "mcgm_beds": 0,
+   "services": {
+    "er": {
+     "evidence": "stated",
+     "symbol": "●",
+     "text": "stated: 24x7 emergency"
+    },
+    "trauma": {
+     "evidence": "stated",
+     "symbol": "●",
+     "text": "stated: 24x7 emergency and trauma care"
+    },
+    "cath": {
+     "evidence": "not_found",
+     "symbol": "○",
+     "text": "unknown"
+    },
+    "neuro": {
+     "evidence": "stated",
+     "symbol": "●",
+     "text": "stated: neurology and neurosurgery including neuro trauma"
+    }
+   },
+   "evidence_level": "web check: own or official pages read by an AI assistant, not phoned",
+   "source_urls": [
+    "https://sevenstarhospital.in",
+    "https://sevenstarhospital.in/services.html"
+   ],
+   "notes": ""
+  },
+  {
+   "id": "apex-borivali",
+   "name": "Apex Borivali",
+   "area": "Borivali West",
+   "owner": "Private",
+   "lat": 19.231776,
+   "lon": 72.849642,
+   "mcgm_beds": 0,
+   "services": {
+    "er": {
+     "evidence": "stated",
+     "symbol": "●",
+     "text": "stated: emergency services on branch page, 24x7 header"
+    },
+    "trauma": {
+     "evidence": "partial",
+     "symbol": "◐",
+     "text": "partial: cluster wide facility list"
+    },
+    "cath": {
+     "evidence": "partial",
+     "symbol": "◐",
+     "text": "partial: cath lab mentioned, emergency angioplasty not stated"
+    },
+    "neuro": {
+     "evidence": "partial",
+     "symbol": "◐",
+     "text": "partial: theatres handle neuro surgeries, group neurosurgery department"
+    }
+   },
+   "evidence_level": "web check: own or official pages read by an AI assistant, not phoned",
+   "source_urls": [
+    "https://apexgroupofhospitals.com/hospital/apex-hospitals-borivali"
+   ],
+   "notes": "Location approximate."
+  },
+  {
+   "id": "aum",
+   "name": "AUM Hospital",
+   "area": "Borivali West",
+   "owner": "Private",
+   "lat": 19.24,
+   "lon": 72.854,
+   "mcgm_beds": 0,
+   "services": {
+    "er": {
+     "evidence": "stated",
+     "symbol": "●",
+     "text": "stated: 24x7 emergency services"
+    },
+    "trauma": {
+     "evidence": "partial",
+     "symbol": "◐",
+     "text": "partial: brain and spine trauma listed as diseases only"
+    },
+    "cath": {
+     "evidence": "stated",
+     "symbol": "●",
+     "text": "stated: in house cath lab"
+    },
+    "neuro": {
+     "evidence": "partial",
+     "symbol": "◐",
+     "text": "partial: neurosurgery listed, emergency cover not stated"
+    }
+   },
+   "evidence_level": "web check: own or official pages read by an AI assistant, not phoned",
+   "source_urls": [
+    "https://www.aumhospital.co.in/",
+    "https://www.aumhospital.co.in/neuro-care",
+    "https://www.aumhospital.co.in/cardiac-care"
+   ],
+   "notes": "Location approximate."
+  },
+  {
+   "id": "a1",
+   "name": "A1 Superspeciality",
+   "area": "Dahisar East",
+   "owner": "Private",
+   "lat": 19.2572,
+   "lon": 72.8662,
+   "mcgm_beds": 0,
+   "services": {
+    "er": {
+     "evidence": "stated",
+     "symbol": "●",
+     "text": "stated: 24x7 emergency team"
+    },
+    "trauma": {
+     "evidence": "not_found",
+     "symbol": "○",
+     "text": "unknown"
+    },
+    "cath": {
+     "evidence": "stated",
+     "symbol": "●",
+     "text": "stated: cath lab"
+    },
+    "neuro": {
+     "evidence": "stated",
+     "symbol": "●",
+     "text": "stated: neurosurgery with stroke unit"
+    }
+   },
+   "evidence_level": "web check: own or official pages read by an AI assistant, not phoned",
+   "source_urls": [
+    "https://a1hospital.com"
+   ],
+   "notes": "Location approximate."
+  },
+  {
+   "id": "bhaktivedanta",
+   "name": "Bhaktivedanta Hospital and Research Institute",
+   "area": "Mira Road",
+   "owner": "Private",
+   "lat": 19.27001,
+   "lon": 72.87053,
+   "mcgm_beds": 0,
+   "services": {
+    "er": {
+     "evidence": "stated",
+     "symbol": "●",
+     "text": "stated: 24x7 trauma and emergency centre"
+    },
+    "trauma": {
+     "evidence": "stated",
+     "symbol": "●",
+     "text": "stated: trauma and emergency centre, accidents"
+    },
+    "cath": {
+     "evidence": "stated",
+     "symbol": "●",
+     "text": "stated: cardiac cath lab"
+    },
+    "neuro": {
+     "evidence": "stated",
+     "symbol": "●",
+     "text": "stated: neurosurgery team, head and spine trauma surgery"
+    }
+   },
+   "evidence_level": "web check: own or official pages read by an AI assistant, not phoned",
+   "source_urls": [
+    "https://www.bhaktivedantahospital.com/services/24x7/trauma-and-emergency-centre",
+    "https://www.bhaktivedantahospital.com/specialities/general-speciality/critical-care",
+    "https://www.bhaktivedantahospital.com/centres-of-excellence/neurosciences"
+   ],
+   "notes": ""
+  },
+  {
+   "id": "wockhardt-mira-road",
+   "name": "Wockhardt Hospital Mira Road",
+   "area": "Mira Road",
+   "owner": "Private",
+   "lat": 19.28425,
+   "lon": 72.8622,
+   "mcgm_beds": 0,
+   "services": {
+    "er": {
+     "evidence": "stated",
+     "symbol": "●",
+     "text": "stated: emergency department 24/7"
+    },
+    "trauma": {
+     "evidence": "stated",
+     "symbol": "●",
+     "text": "stated: handles trauma and accident cases"
+    },
+    "cath": {
+     "evidence": "stated",
+     "symbol": "●",
+     "text": "stated: flat panel cath lab"
+    },
+    "neuro": {
+     "evidence": "partial",
+     "symbol": "◐",
+     "text": "partial: neurosurgery listed, emergency cover not stated"
+    }
+   },
+   "evidence_level": "web check: own or official pages read by an AI assistant, not phoned",
+   "source_urls": [
+    "https://wockhardthospitals.com/mira-road/"
+   ],
+   "notes": ""
+  },
+  {
+   "id": "thunga-mira-road",
+   "name": "Thunga Hospital Mira Road",
+   "area": "Mira Road",
+   "owner": "Private",
+   "lat": 19.29229,
+   "lon": 72.8624,
+   "mcgm_beds": 0,
+   "services": {
+    "er": {
+     "evidence": "partial",
+     "symbol": "◐",
+     "text": "partial: 24/7 emergency is on chain home page, branch page only lists Accident & Emergency department"
+    },
+    "trauma": {
+     "evidence": "not_found",
+     "symbol": "○",
+     "text": "unknown"
+    },
+    "cath": {
+     "evidence": "partial",
+     "symbol": "◐",
+     "text": "partial: cath lab on chain page, not tied to Mira Road"
+    },
+    "neuro": {
+     "evidence": "partial",
+     "symbol": "◐",
+     "text": "partial: branch lists Brain & Spine only"
+    }
+   },
+   "evidence_level": "web check: own or official pages read by an AI assistant, not phoned",
+   "source_urls": [
+    "https://www.thungahospital.com/",
+    "https://www.thungahospital.com/mira-road.html"
+   ],
+   "notes": ""
+  },
+  {
+   "id": "shalom",
+   "name": "Shalom Hospital",
+   "area": "Bhayandar",
+   "owner": "Private",
+   "lat": 19.30083,
+   "lon": 72.87018,
+   "mcgm_beds": 0,
+   "services": {
+    "er": {
+     "evidence": "stated",
+     "symbol": "●",
+     "text": "stated: 24/7 emergency with ICU and ICCU"
+    },
+    "trauma": {
+     "evidence": "partial",
+     "symbol": "◐",
+     "text": "partial: emergency and trauma wording, no trauma detail"
+    },
+    "cath": {
+     "evidence": "not_found",
+     "symbol": "○",
+     "text": "unknown"
+    },
+    "neuro": {
+     "evidence": "partial",
+     "symbol": "◐",
+     "text": "partial: only a department in the appointment form"
+    }
+   },
+   "evidence_level": "web check: own or official pages read by an AI assistant, not phoned",
+   "source_urls": [
+    "https://shalomhospital.co.in/"
+   ],
+   "notes": ""
+  },
+  {
+   "id": "minaai",
+   "name": "Minaai Hospital",
+   "area": "Bhayandar",
+   "owner": "Private",
+   "lat": 19.309,
+   "lon": 72.856,
+   "mcgm_beds": 0,
+   "services": {
+    "er": {
+     "evidence": "stated",
+     "symbol": "●",
+     "text": "stated: emergency centre 24 hours, 7 days"
+    },
+    "trauma": {
+     "evidence": "partial",
+     "symbol": "◐",
+     "text": "partial: ambulances equipped for accidents and trauma"
+    },
+    "cath": {
+     "evidence": "not_found",
+     "symbol": "○",
+     "text": "unknown"
+    },
+    "neuro": {
+     "evidence": "not_found",
+     "symbol": "○",
+     "text": "unknown"
+    }
+   },
+   "evidence_level": "web check: own or official pages read by an AI assistant, not phoned",
+   "source_urls": [
+    "https://minaaihospital.com/emergency-medicine-centre-minaai-hospital"
+   ],
+   "notes": "Location approximate."
+  },
+  {
+   "id": "cardinal-gracias-memorial",
+   "name": "Cardinal Gracias Memorial Hospital",
+   "area": "Vasai Road",
+   "owner": "Private",
+   "lat": 19.36422,
+   "lon": 72.80482,
+   "mcgm_beds": 0,
+   "services": {
+    "er": {
+     "evidence": "stated",
+     "symbol": "●",
+     "text": "stated: emergency department 24x7"
+    },
+    "trauma": {
+     "evidence": "partial",
+     "symbol": "◐",
+     "text": "partial: trauma care under orthopaedics only"
+    },
+    "cath": {
+     "evidence": "not_found",
+     "symbol": "○",
+     "text": "unknown"
+    },
+    "neuro": {
+     "evidence": "partial",
+     "symbol": "◐",
+     "text": "partial: Neuro Surgery link with no description"
+    }
+   },
+   "evidence_level": "web check: own or official pages read by an AI assistant, not phoned",
+   "source_urls": [
+    "https://cardinalgraciashospital.com/",
+    "https://cardinalgraciashospital.com/emergency-department/"
+   ],
+   "notes": ""
+  },
+  {
+   "id": "evershine",
+   "name": "Evershine Hospital",
+   "area": "Vasai Road",
+   "owner": "Private",
+   "lat": 19.40365,
+   "lon": 72.84611,
+   "mcgm_beds": 0,
+   "services": {
+    "er": {
+     "evidence": "stated",
+     "symbol": "●",
+     "text": "stated: 24/7 emergency support"
+    },
+    "trauma": {
+     "evidence": "partial",
+     "symbol": "◐",
+     "text": "partial: has an orthopaedic and trauma surgeon"
+    },
+    "cath": {
+     "evidence": "partial",
+     "symbol": "◐",
+     "text": "partial: cath lab mentioned, emergency angioplasty not stated"
+    },
+    "neuro": {
+     "evidence": "not_found",
+     "symbol": "○",
+     "text": "unknown"
+    }
+   },
+   "evidence_level": "web check: own or official pages read by an AI assistant, not phoned",
+   "source_urls": [
+    "https://evershinehospitalvasai.com/"
+   ],
+   "notes": ""
+  },
+  {
+   "id": "iasis-vasai",
+   "name": "IASIS Hospital Vasai",
+   "area": "Vasai Road",
+   "owner": "Private",
+   "lat": 19.405,
+   "lon": 72.8366,
+   "mcgm_beds": 0,
+   "services": {
+    "er": {
+     "evidence": "partial",
+     "symbol": "◐",
+     "text": "partial: casualty/emergency section and major emergencies claim; 24x7 not stated on own site"
+    },
+    "trauma": {
+     "evidence": "partial",
+     "symbol": "◐",
+     "text": "partial: says it can address major trauma emergencies"
+    },
+    "cath": {
+     "evidence": "partial",
+     "symbol": "◐",
+     "text": "partial: cath lab mentioned, emergency angioplasty not stated"
+    },
+    "neuro": {
+     "evidence": "partial",
+     "symbol": "◐",
+     "text": "partial: four neurosurgeons on doctor panel, round the clock cover not stated"
+    }
+   },
+   "evidence_level": "web check: own or official pages read by an AI assistant, not phoned",
+   "source_urls": [
+    "https://iasis.in/"
+   ],
+   "notes": "Location approximate."
+  },
+  {
+   "id": "platinum-vasai",
+   "name": "Platinum Hospital Vasai",
+   "area": "Vasai Road",
+   "owner": "Private",
+   "lat": 19.40534,
+   "lon": 72.84993,
+   "mcgm_beds": 0,
+   "services": {
+    "er": {
+     "evidence": "partial",
+     "symbol": "◐",
+     "text": "partial: 24/7 emergency answer is group wide"
+    },
+    "trauma": {
+     "evidence": "partial",
+     "symbol": "◐",
+     "text": "partial: Trauma and Accidents only in speciality list"
+    },
+    "cath": {
+     "evidence": "not_found",
+     "symbol": "○",
+     "text": "unknown"
+    },
+    "neuro": {
+     "evidence": "partial",
+     "symbol": "◐",
+     "text": "partial: Neurosurgery in speciality list"
+    }
+   },
+   "evidence_level": "web check: own or official pages read by an AI assistant, not phoned",
+   "source_urls": [
+    "https://platinumhospitals.in/location/platinum-hospital-vasai",
+    "https://platinumhospitals.in/location/platinum-hospital-vasai/about-us"
+   ],
+   "notes": ""
+  },
+  {
+   "id": "united",
+   "name": "United Multispeciality Hospital",
+   "area": "Nallasopara",
+   "owner": "Private",
+   "lat": 19.41789,
+   "lon": 72.80149,
+   "mcgm_beds": 0,
+   "services": {
+    "er": {
+     "evidence": "stated",
+     "symbol": "●",
+     "text": "stated: 24/7 emergency care"
+    },
+    "trauma": {
+     "evidence": "partial",
+     "symbol": "◐",
+     "text": "partial: trauma only in page metadata"
+    },
+    "cath": {
+     "evidence": "not_found",
+     "symbol": "○",
+     "text": "unknown"
+    },
+    "neuro": {
+     "evidence": "not_found",
+     "symbol": "○",
+     "text": "unknown"
+    }
+   },
+   "evidence_level": "web check: own or official pages read by an AI assistant, not phoned",
+   "source_urls": [
+    "https://unitedhospitalnsp.com/"
+   ],
+   "notes": ""
+  },
+  {
+   "id": "wani",
+   "name": "Wani Hospital",
+   "area": "Nallasopara",
+   "owner": "Private",
+   "lat": 19.41942,
+   "lon": 72.80162,
+   "mcgm_beds": 0,
+   "services": {
+    "er": {
+     "evidence": "stated",
+     "symbol": "●",
+     "text": "stated: casualty 24x7"
+    },
+    "trauma": {
+     "evidence": "partial",
+     "symbol": "◐",
+     "text": "partial: small hospital's own marketing, not a designated trauma centre"
+    },
+    "cath": {
+     "evidence": "not_found",
+     "symbol": "○",
+     "text": "unknown"
+    },
+    "neuro": {
+     "evidence": "not_found",
+     "symbol": "○",
+     "text": "unknown"
+    }
+   },
+   "evidence_level": "web check: own or official pages read by an AI assistant, not phoned",
+   "source_urls": [
+    "https://wanihospital.com/emergency_and_casualty"
+   ],
+   "notes": "Location approximate."
+  },
+  {
+   "id": "vijaynagar-tulinj-municipal",
+   "name": "Vijaynagar Tulinj Municipal Hospital",
+   "area": "Nallasopara",
+   "owner": "Municipal",
+   "lat": 19.4195,
+   "lon": 72.825,
+   "mcgm_beds": 0,
+   "services": {
+    "er": {
+     "evidence": "partial",
+     "symbol": "◐",
+     "text": "partial: news shows emergencies taken there; 24x7 not stated"
+    },
+    "trauma": {
+     "evidence": "not_found",
+     "symbol": "○",
+     "text": "unknown"
+    },
+    "cath": {
+     "evidence": "not_found",
+     "symbol": "○",
+     "text": "unknown"
+    },
+    "neuro": {
+     "evidence": "not_found",
+     "symbol": "○",
+     "text": "unknown"
+    }
+   },
+   "evidence_level": "web check: own or official pages read by an AI assistant, not phoned",
+   "source_urls": [
+    "https://vvcmc.in/vvmc/file/finalhp.pdf"
+   ],
+   "notes": "Location approximate."
+  },
+  {
+   "id": "triveni",
+   "name": "Triveni Hospital",
+   "area": "Nallasopara",
+   "owner": "Private",
+   "lat": 19.42,
+   "lon": 72.8175,
+   "mcgm_beds": 0,
+   "services": {
+    "er": {
+     "evidence": "stated",
+     "symbol": "●",
+     "text": "stated: 24 hour emergency and trauma care centre"
+    },
+    "trauma": {
+     "evidence": "partial",
+     "symbol": "◐",
+     "text": "partial: small hospital's own marketing, not a designated trauma centre"
+    },
+    "cath": {
+     "evidence": "not_found",
+     "symbol": "○",
+     "text": "unknown"
+    },
+    "neuro": {
+     "evidence": "partial",
+     "symbol": "◐",
+     "text": "partial: neurosurgery only in search summary"
+    }
+   },
+   "evidence_level": "web check: own or official pages read by an AI assistant, not phoned",
+   "source_urls": [
+    "https://www.trivenihospitals.in/"
+   ],
+   "notes": "Location approximate."
+  },
+  {
+   "id": "maa-saraswati",
+   "name": "Maa Saraswati Hospital",
+   "area": "Nallasopara",
+   "owner": "Private",
+   "lat": 19.4209,
+   "lon": 72.821,
+   "mcgm_beds": 0,
+   "services": {
+    "er": {
+     "evidence": "stated",
+     "symbol": "●",
+     "text": "stated: 24 hour emergency services"
+    },
+    "trauma": {
+     "evidence": "partial",
+     "symbol": "◐",
+     "text": "partial: small hospital's own marketing, not a designated trauma centre"
+    },
+    "cath": {
+     "evidence": "not_found",
+     "symbol": "○",
+     "text": "unknown"
+    },
+    "neuro": {
+     "evidence": "not_found",
+     "symbol": "○",
+     "text": "unknown"
+    }
+   },
+   "evidence_level": "web check: own or official pages read by an AI assistant, not phoned",
+   "source_urls": [
+    "https://maasaraswatihospital.com/"
+   ],
+   "notes": "Location approximate."
+  },
+  {
+   "id": "riddhivinayak",
+   "name": "Riddhivinayak Multispeciality Hospital",
+   "area": "Nallasopara",
+   "owner": "Private",
+   "lat": 19.43622,
+   "lon": 72.81117,
+   "mcgm_beds": 0,
+   "services": {
+    "er": {
+     "evidence": "partial",
+     "symbol": "◐",
+     "text": "partial: NABH scope includes emergency medicine; 24x7 from directory only"
+    },
+    "trauma": {
+     "evidence": "not_found",
+     "symbol": "○",
+     "text": "unknown"
+    },
+    "cath": {
+     "evidence": "partial",
+     "symbol": "◐",
+     "text": "partial: NABH scope lists DSA lab and cardiology, directory lists cath lab"
+    },
+    "neuro": {
+     "evidence": "not_found",
+     "symbol": "○",
+     "text": "unknown"
+    }
+   },
+   "evidence_level": "web check: own or official pages read by an AI assistant, not phoned",
+   "source_urls": [
+    "https://portal.nabh.co/Documents/AccreditedList/Hospitals/HN2022N0893N5th%20EditionNScope%20Correction.pdf"
+   ],
+   "notes": ""
+  },
+  {
+   "id": "priyadarshani-nursing-home",
+   "name": "Priyadarshani Nursing Home",
+   "area": "Virar",
+   "owner": "Private",
+   "lat": 19.451,
+   "lon": 72.813,
+   "mcgm_beds": 0,
+   "services": {
+    "er": {
+     "evidence": "stated",
+     "symbol": "●",
+     "text": "stated: 24 hour emergency"
+    },
+    "trauma": {
+     "evidence": "partial",
+     "symbol": "◐",
+     "text": "partial: small hospital's own marketing, not a designated trauma centre"
+    },
+    "cath": {
+     "evidence": "not_found",
+     "symbol": "○",
+     "text": "unknown"
+    },
+    "neuro": {
+     "evidence": "not_found",
+     "symbol": "○",
+     "text": "unknown"
+    }
+   },
+   "evidence_level": "web check: own or official pages read by an AI assistant, not phoned",
+   "source_urls": [
+    "https://www.pnhhospital.com/"
+   ],
+   "notes": "Location approximate."
+  },
+  {
+   "id": "radiant",
+   "name": "Radiant Hospital",
+   "area": "Virar",
+   "owner": "Private",
+   "lat": 19.4515,
+   "lon": 72.8135,
+   "mcgm_beds": 0,
+   "services": {
+    "er": {
+     "evidence": "stated",
+     "symbol": "●",
+     "text": "stated: 24x7 emergency"
+    },
+    "trauma": {
+     "evidence": "not_found",
+     "symbol": "○",
+     "text": "unknown"
+    },
+    "cath": {
+     "evidence": "not_found",
+     "symbol": "○",
+     "text": "unknown"
+    },
+    "neuro": {
+     "evidence": "partial",
+     "symbol": "◐",
+     "text": "partial: neuro surgeons named on doctor list"
+    }
+   },
+   "evidence_level": "web check: own or official pages read by an AI assistant, not phoned",
+   "source_urls": [
+    "https://radianthospitalvirar.com/"
+   ],
+   "notes": "Location approximate."
+  },
+  {
+   "id": "sanjivani",
+   "name": "Sanjivani Hospital",
+   "area": "Virar",
+   "owner": "Private",
+   "lat": 19.45516,
+   "lon": 72.81018,
+   "mcgm_beds": 0,
+   "services": {
+    "er": {
+     "evidence": "stated",
+     "symbol": "●",
+     "text": "stated: casualty and 24x7 emergency access"
+    },
+    "trauma": {
+     "evidence": "partial",
+     "symbol": "◐",
+     "text": "partial: Casualty & Trauma menu item and photo caption"
+    },
+    "cath": {
+     "evidence": "partial",
+     "symbol": "◐",
+     "text": "partial: angiography/angioplasty/PAMI at an outsourced cardiac centre"
+    },
+    "neuro": {
+     "evidence": "partial",
+     "symbol": "◐",
+     "text": "partial: neuroscience centre; neurosurgeon only in search summary"
+    }
+   },
+   "evidence_level": "web check: own or official pages read by an AI assistant, not phoned",
+   "source_urls": [
+    "https://hospitalsanjivani.in/",
+    "https://hospitalsanjivani.in/doctors"
+   ],
+   "notes": ""
+  },
+  {
+   "id": "shree-sai-icu",
+   "name": "Shree Sai Multispeciality Hospital and ICU",
+   "area": "Vasai Road",
+   "owner": "Private",
+   "lat": 19.381,
+   "lon": 72.83,
+   "mcgm_beds": 0,
+   "services": {
+    "er": {
+     "evidence": "stated",
+     "symbol": "●",
+     "text": "stated: 24x7 emergency and critical care"
+    },
+    "trauma": {
+     "evidence": "partial",
+     "symbol": "◐",
+     "text": "partial: small hospital's own marketing, not a designated trauma centre"
+    },
+    "cath": {
+     "evidence": "not_found",
+     "symbol": "○",
+     "text": "unknown"
+    },
+    "neuro": {
+     "evidence": "partial",
+     "symbol": "◐",
+     "text": "partial: neurosurgery only in treatments list"
+    }
+   },
+   "evidence_level": "web check: own or official pages read by an AI assistant, not phoned",
+   "source_urls": [
+    "https://shreesaihospital.com/"
+   ],
+   "notes": "Location approximate."
   }
  ]
 }

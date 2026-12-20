@@ -41,11 +41,14 @@ def main(out_path):
     pairs += [(f'o{i}-h{j}', a, b) for i, a in enumerate(m['origins']) for j, b in enumerate(m['hosp_xy'])]
     # the demo origins go first so the app can be tested before the whole download finishes
     first = {92, 188}
-    pairs.sort(key=lambda p: (not (p[0].startswith('o') and int(p[0][1:].split('-')[0]) in first), ))
+    pairs.sort(key=lambda p: (not (p[0].startswith('o') and int(p[0][1:].split('-')[0]) in first), not p[0].startswith('o')))
     out = pathlib.Path(out_path)
     done = set()
     if out.exists():
         done = {json.loads(line)['k'] for line in out.read_text(encoding='utf-8').splitlines() if line.strip()}
+    built = HERE / 'route_profile.json'
+    if built.exists():   # pairs already in the app file are not downloaded again
+        done |= set(json.loads(built.read_text(encoding='utf-8')))
     failed = 0
     with out.open('a', encoding='utf-8') as f:
         for n, (key, a, b) in enumerate(pairs):

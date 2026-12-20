@@ -14,6 +14,15 @@ from features.routing import service as routing
 SHIMPOLI = 'o177'   # nearest origin to 19.23, 72.85 (also checked in routing tests)
 
 
+def original_21():
+    """The registry as it was before the Western line rows: they are the first 21."""
+    return mock.patch.object(registry, 'hospital_ids', return_value=list(registry._load())[:21])
+
+
+def uncapped():
+    return mock.patch.object(matching, 'MAX_RESULTS', 1000)
+
+
 def match(client, condition='heart_attack', origin=SHIMPOLI, period='peak'):
     return client.post('/api/match', data=json.dumps({'condition': condition, 'origin_id': origin, 'period': period}),
                        content_type='application/json')
@@ -21,7 +30,8 @@ def match(client, condition='heart_attack', origin=SHIMPOLI, period='peak'):
 
 class CapabilityGateTests(TestCase):
     def test_jj_excluded_and_partial_hospitals_included_for_heart_attack(self):
-        body = match(self.client).json()
+        with uncapped():
+            body = match(self.client).json()
         ids = [r['hospital_id'] for r in body['results']]
         for hid in ('kem', 'fortis', 'lilavati'):
             self.assertIn(hid, ids)
@@ -30,16 +40,32 @@ class CapabilityGateTests(TestCase):
         self.assertNotIn('jj', ids)
         self.assertTrue(all(registry.prior(r['hospital_id'], 'cath') >= 0.5 for r in body['results']))
 
-    def test_other_condition_uses_er_and_everyone_passes(self):
-        body = match(self.client, 'other').json()
-        self.assertEqual(len(body['results']), 21)
+    def test_other_condition_uses_er_evidence(self):
+        with uncapped():
+            body = match(self.client, 'other').json()
+        self.assertEqual(len(body['results']) + len(body['more']), 53)   # 70 less web checked rows with no clear emergency claim
+        out = [e['hospital_id'] for e in body['excluded']]
+        self.assertEqual(len(out), 17)
+        self.assertTrue(all(registry.web_checked(h) and registry.evidence(h, 'er') != 'stated' for h in out))
+        with original_21():
+            body = match(self.client, 'other').json()
         self.assertEqual(body['excluded'], [])
 
 
 class WorkedExampleTests(TestCase):
     """Slide 6: Shimpoli, heart attack, peak."""
 
-    def test_slide_six(self):
+    def test_shimpoli_now_has_a_capable_hospital_close_by(self):
+        body = match(self.client).json()
+        first, gate = body['results'][0], body['clock_gate']
+        self.assertEqual((first['rank'], first['hospital_id']), (1, 'aum'))
+        self.assertAlmostEqual(first['time_typical_min'], 3.9, delta=0.2)
+        self.assertAlmostEqual(first['time_slow_min'], 5.3, delta=0.2)
+        self.assertIs(first['within_budget'], True)
+        self.assertEqual((gate['fires'], gate['stabilise_status'], gate['stabilise_at']), (False, 'not_needed', None))
+
+    @original_21()
+    def test_slide_six(self, _ids):
         body = match(self.client).json()
         first = body['results'][0]
         self.assertEqual((first['rank'], first['hospital_id']), (1, 'kokilaben'))
@@ -82,6 +108,7 @@ class WorkedExampleTests(TestCase):
         self.assertIs(body['results'][0]['within_budget'], True)
 
 
+@mock.patch.object(matching, 'MAX_RESULTS', 1000)   # Lilavati is outside the 15 shown from Shimpoli
 class LearningMovesRankingTests(TestCase):
     def lilavati(self, **kw):
         body = match(self.client, **kw).json()
@@ -102,7 +129,11 @@ class LearningMovesRankingTests(TestCase):
         body, after = self.lilavati()
         self.assertIsNotNone(after)
         self.assertLess(after['belief'], 0.2)
-        self.assertEqual(len(body['results']), 13)   # heart attack: 13 of 21 pass the cath gate, a decline removes none
+        self.assertEqual(len(body['results']), 23)   # heart attack: 23 of 70 pass the cath gate, a decline removes none
+        # the gate only names a transfer when it fires, which from Shimpoli it does with the original 21 alone
+        with original_21():
+            body, _ = self.lilavati()
+        self.assertEqual(len(body['results']), 13)
         self.assertEqual(body['clock_gate']['transfer_to']['hospital_id'], body['results'][0]['hospital_id'])
 
     def test_accept_raises_belief_and_lowers_expected_min(self):
@@ -123,7 +154,14 @@ class LearningMovesRankingTests(TestCase):
 
 
 class ClockGateTests(TestCase):
-    def test_injury_o039_fires_and_stabilises_at_confirmed_er(self):
+    def test_injury_o039_now_goes_to_gleneagles(self):
+        gate = match(self.client, 'injury', 'o039', 'peak').json()['clock_gate']
+        self.assertIs(gate['fires'], True)
+        self.assertEqual((gate['stabilise_status'], gate['stabilise_at']['hospital_id']), ('ok', 'zen'))
+        self.assertEqual(gate['transfer_to']['hospital_id'], 'gleneagles-parel')
+
+    @original_21()
+    def test_injury_o039_fires_and_stabilises_at_confirmed_er(self, _ids):
         body = match(self.client, 'injury', 'o039', 'peak').json()
         gate = body['clock_gate']
         self.assertIs(gate['fires'], True)    # min slow 31.9 > 30
@@ -165,7 +203,9 @@ class ClockGateTests(TestCase):
         self.assertIs(matching._clock_gate('stroke', results(31.0), 'o177', 'peak', 45)['fires'], False)
 
     def test_real_data_statuses_for_known_origins(self):
-        self.assertEqual(match(self.client, 'heart_attack', 'o177', 'peak').json()['clock_gate']['stabilise_status'], 'ok')
+        self.assertEqual(match(self.client, 'heart_attack', 'o177', 'peak').json()['clock_gate']['stabilise_status'], 'not_needed')
+        with original_21():
+            self.assertEqual(match(self.client, 'heart_attack', 'o177', 'peak').json()['clock_gate']['stabilise_status'], 'ok')
         self.assertEqual(match(self.client, 'heart_attack', 'o133', 'peak').json()['clock_gate']['stabilise_status'], 'not_needed')
         self.assertEqual(match(self.client, 'other', 'o177', 'peak').json()['clock_gate']['stabilise_status'], 'not_needed')
 
@@ -183,7 +223,7 @@ class ClockGateTests(TestCase):
         with mock.patch.object(registry, 'PRIOR_SPECIALIST', zero):
             body = match(self.client).json()
         self.assertEqual(body['results'], [])
-        self.assertEqual(len(body['excluded']), 21)
+        self.assertEqual(len(body['excluded']), 70)
         gate = body['clock_gate']
         self.assertIs(gate['fires'], True)
         self.assertEqual(gate['stabilise_status'], 'none')
@@ -251,7 +291,8 @@ class StabiliseRulesTests(TestCase):
         stab, status = self.run_rule({'kokilaben', 'zen'}, self.all_far(kokilaben=8.0, zen=12.0), {'kokilaben'}, 50.0)
         self.assertEqual((stab, status), (None, 'nearest_er_is_capable'))
 
-    def test_clock_gate_advice_per_status(self):
+    @original_21()
+    def test_clock_gate_advice_per_status(self, _ids):
         for status, advice in (('no_confirmed_er', matching.ADVICE_NO_CONFIRMED_ER), ('too_far', matching.ADVICE_STAB_TOO_FAR),
                                ('nearest_er_is_capable', matching.ADVICE_DIRECT_ER)):
             with mock.patch.object(matching, '_stabilise_at', return_value=(None, status)):
@@ -262,7 +303,8 @@ class StabiliseRulesTests(TestCase):
         self.assertIn('Go direct', matching.ADVICE_NO_CONFIRMED_ER)
         self.assertIn('Go direct', matching.ADVICE_STAB_TOO_FAR)
 
-    def test_match_with_no_confirmed_er_in_registry(self):
+    @original_21()
+    def test_match_with_no_confirmed_er_in_registry(self, _ids):
         with mock.patch.object(registry, 'prior', _fake_prior(set())):
             gate = matching.match('heart_attack', SHIMPOLI, 'peak')['clock_gate']
         self.assertEqual((gate['fires'], gate['stabilise_status'], gate['stabilise_at']), (True, 'no_confirmed_er', None))
@@ -280,7 +322,7 @@ STATUSES = {'ok', 'nearest_er_is_capable', 'no_confirmed_er', 'too_far', 'not_ne
 
 class BruteForceTests(TestCase):
     def test_every_origin_condition_period_returns_contract_keys(self):
-        top = {'simulated', 'flood_mode', 'request', 'budget_min', 'clock_gate', 'results', 'excluded'}
+        top = {'simulated', 'flood_mode', 'request', 'budget_min', 'clock_gate', 'results', 'more', 'excluded'}
         gate_keys = {'fires', 'reason', 'slow_min_to_nearest_capable', 'stabilise_at', 'stabilise_status', 'transfer_to', 'advice'}
         fires, status, n = Counter(), Counter(), 0
         for o in routing.origins():
@@ -290,7 +332,7 @@ class BruteForceTests(TestCase):
                     self.assertEqual(set(body), top)
                     gate = body['clock_gate']
                     self.assertEqual(set(gate), gate_keys)
-                    self.assertEqual(len(body['results']) + len(body['excluded']), 21)
+                    self.assertEqual(len(body['results']), min(15, 70 - len(body['excluded'])))
                     self.assertIn(gate['stabilise_status'], STATUSES)
                     # status and fires agree
                     self.assertEqual(gate['stabilise_status'] == 'not_needed', not gate['fires'])
@@ -304,15 +346,16 @@ class BruteForceTests(TestCase):
                     fires[(c, p, gate['fires'])] += 1
                     status[(c, gate['stabilise_status'])] += 1
                     n += 1
-        self.assertEqual(n, 189 * 4 * 3)
+        self.assertEqual(n, 201 * 4 * 3)
         print('\nGATE FIRES (condition, period, fires): %s' % sorted(fires.items()))
         print('STABILISE STATUS (condition, status): %s' % sorted(status.items()))
 
 
 class ContractShapeTests(TestCase):
-    def test_match_shape(self):
+    @original_21()
+    def test_match_shape(self, _ids):
         body = match(self.client).json()
-        self.assertEqual(set(body), {'simulated', 'flood_mode', 'request', 'budget_min', 'clock_gate', 'results', 'excluded'})
+        self.assertEqual(set(body), {'simulated', 'flood_mode', 'request', 'budget_min', 'clock_gate', 'results', 'more', 'excluded'})
         self.assertEqual(body['request'], {'condition': 'heart_attack', 'origin_id': SHIMPOLI, 'period': 'peak'})
         self.assertEqual(set(body['clock_gate']), {'fires', 'reason', 'slow_min_to_nearest_capable', 'stabilise_at', 'stabilise_status', 'transfer_to', 'advice'})
         self.assertEqual(set(body['clock_gate']['stabilise_at']), {'hospital_id', 'name', 'time_typical_min', 'emergency_evidence', 'time_saved_min'})
@@ -364,7 +407,9 @@ class FromHospitalTests(TestCase):
         ids = [r['hospital_id'] for r in body['results']]
         self.assertNotIn('kokilaben', ids)
         self.assertNotIn('kokilaben', [e['hospital_id'] for e in body['excluded']])
-        self.assertEqual(len(ids), 12)   # 13 pass the cath gate, the refusing one is left out
+        self.assertEqual(len(ids), 15)   # 22 others pass the cath gate, 15 are listed
+        with uncapped():
+            self.assertEqual(len(match_from(self.client).json()['results']), 22)   # the refusing one is left out
         for r in body['results']:
             hid = r['hospital_id']
             typical, _ = routing.road_adjusted(matrix_free_flow_min('kokilaben', hid), 'peak', routing.pair_key(None, hid, 'kokilaben'))

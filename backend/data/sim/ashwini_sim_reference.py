@@ -18,8 +18,8 @@ REQS = ['er', 'cath', 'neuro', 'trauma']            # general emergency, STEMI, 
 # sym = four letters in the order ER, trauma, cath, neuro: Y stated on a page read, P partial, N not found.
 _REG = {r['hospital']: r for r in csv.DictReader(open('registry.csv', encoding='utf-8'))}
 SYM = {n: dict(zip(('er', 'trauma', 'cath', 'neuro'), _REG[n]['sym'])) for n in NAMES}
-PRIOR_ER = {'Y': .95, 'P': .80, 'N': .60}   # general emergency: "not found" is weak evidence of absence
-PRIOR_SP = {'Y': .90, 'P': .50, 'N': .15}   # specialist services
+PRIOR_ER = {'Y': .95, 'P': .80, 'N': .60, 'X': 0.0}   # general emergency: "not found" is weak evidence of absence
+PRIOR_SP = {'Y': .90, 'P': .50, 'N': .15, 'X': 0.0}   # specialist services
 MCGM_BEDS = {n: int(_REG[n]['mcgm_beds']) for n in NAMES}
 PRIVATE = {n for n in NAMES if _REG[n]['owner'] == 'Private'}
 def avail_prior(n):                           # chance the hospital can take a new case right now

@@ -19,6 +19,8 @@ PRESET_ANCHORS = [
     ('central', 'Dadar, central Mumbai', 19.018, 72.848, 'central example'),
     ('eastern', 'Ghatkopar, eastern suburbs', 19.086, 72.908, 'eastern suburbs example'),
     ('dahisar', 'Dahisar East', 19.25, 72.86, 'far hospital example'),
+    ('virar', 'Virar', 19.455, 72.81, 'far north example'),
+    ('vasai', 'Vasai', 19.38, 72.83, 'far north example'),
 ]
 
 

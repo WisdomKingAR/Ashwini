@@ -14,7 +14,7 @@ import { OperatorBanner, OperatorPicker } from './components/Operator';
 import { ChipRow, FormSection } from './components/FormSection';
 import { PlacePicker } from './components/PlacePicker';
 import { ResultCard, navigateTo } from './components/ResultCard';
-import { ExcludedList } from './components/ExcludedList';
+import { ExcludedList, MoreList } from './components/ExcludedList';
 import { ClockGateBanner } from './components/ClockGateBanner';
 import { MapView } from './components/MapView';
 import { SavedListBanner } from './components/SavedListBanner';
@@ -299,7 +299,7 @@ export function CrewScreen() {
             {flow.savedAt !== null ? <SavedListBanner at={flow.savedAt} madeFor={madeFor(match)} onRetry={retry} /> : null}
             {match.flood_mode ? <Banner tone="caution" title="Monsoon routing is on" /> : null}
             {operatorId && operatorId !== flow.fromHospitalId ? (
-              <OperatorBanner name={hospitals.find((h) => h.id === operatorId)?.name ?? operatorId} hospitalId={operatorId} results={match.results} />
+              <OperatorBanner name={hospitals.find((h) => h.id === operatorId)?.name ?? operatorId} hospitalId={operatorId} results={match.results} more={match.more} />
             ) : null}
             <Segmented options={VIEW_MODES} value={mode} onChange={setMode} />
             {declinedCount > 0 ? (
@@ -315,7 +315,7 @@ export function CrewScreen() {
               />
             ) : null}
             {match.results.length > 0 && mode === 'map' && position ? (
-              <MapView hospitals={hospitals} origin={position} results={match.results} stabiliseId={er?.hospital_id} />
+              <MapView hospitals={hospitals} origin={position} results={match.results} more={match.more} stabiliseId={er?.hospital_id} />
             ) : (
               <>
                 <ClockGateBanner
@@ -354,6 +354,7 @@ export function CrewScreen() {
                     floodMode={match.flood_mode}
                   />
                 ))}
+                <MoreList items={match.more ?? []} />
                 <ExcludedList items={match.excluded} />
               </>
             )}

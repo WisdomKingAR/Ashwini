@@ -83,6 +83,11 @@ def symbol(hospital_id, service):
     return _load()[hospital_id]['services'][service]['symbol']
 
 
+def web_checked(hospital_id):
+    """Added from a web search only, not checked by hand like the first 21."""
+    return _load()[hospital_id]['evidence_level'].startswith('web check:')
+
+
 def prior(hospital_id, service):
     """Registry belief before any learning: evidence level mapped through the sim priors."""
     table = PRIOR_ER if service == 'er' else PRIOR_SPECIALIST

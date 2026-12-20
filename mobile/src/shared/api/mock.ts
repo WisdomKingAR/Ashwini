@@ -27,13 +27,16 @@ import type {
 } from './types';
 import { ApiError } from './errors';
 
-const registry = registryJson as unknown as { hospitals: Hospital[] };
 const origins = originsJson as unknown as {
   origins: { id: string; lat: number; lon: number; label: string | null }[];
   presets: { id: string; label: string; origin_id: string; note: string }[];
   times_min: number[][];
   hosp_times_min: number[][];
   hospital_ids: string[];
+};
+// The offline mock has road times only for the hospitals in origins.json, so it lists just those.
+const registry = {
+  hospitals: (registryJson as unknown as { hospitals: Hospital[] }).hospitals.filter((h) => origins.hospital_ids.includes(h.id)),
 };
 
 const SERVICE_FOR: Record<Condition, ServiceKey> = {

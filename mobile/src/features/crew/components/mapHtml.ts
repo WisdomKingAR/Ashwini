@@ -25,7 +25,7 @@ function pin(lat,lon,colour,text,size){ return L.marker([lat,lon],{icon:L.divIco
   html:'<div class="pin" style="background:'+colour+';width:'+(size-6)+'px;height:'+(size-6)+'px;line-height:'+(size-6)+'px">'+text+'</div>'})}); }
 d.hospitals.forEach(function(h){
   var ok=h.rank!=null;
-  pin(h.lat,h.lon,ok?c.ready:c.muted,ok?h.rank:'',ok?30:18).bindTooltip(esc((ok?h.rank+'. ':'Excluded: ')+h.name)).addTo(map);
+  pin(h.lat,h.lon,ok?c.ready:c.muted,ok?h.rank:'',ok?30:18).bindTooltip(esc((ok?h.rank+'. ':'Not ranked: ')+h.name)).addTo(map);
 });
 pin(d.origin.lat,d.origin.lon,c.alert,'!',32).bindTooltip('Incident',{permanent:true,direction:'top',offset:[0,-12]}).addTo(map);
 var best=d.hospitals.filter(function(h){return h.rank===1;})[0];

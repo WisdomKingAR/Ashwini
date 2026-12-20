@@ -172,7 +172,7 @@ export function SchematicMap({ hospitals, origin, results }: Props) {
         </View>
       ) : null}
       <Text variant="caption" tone="muted">
-        Schematic only, not to scale for roads. Filled green dots can take the case, hollow dots are excluded.
+        Schematic only, not to scale for roads. Filled green dots are the listed hospitals that can take the case.
         The dashed line joins the incident to the top ranked hospital.
       </Text>
     </View>

@@ -22,7 +22,7 @@ const STACK_BELOW = 480; // hero buttons stack full width below this width
 
 const STEPS: { icon: IconName; title: string; body: string }[] = [
   { icon: 'heart', title: 'Say what the patient needs', body: 'Choose the condition, such as a heart, brain or injury case.' },
-  { icon: 'hospital', title: 'Hospitals that cannot treat it drop out', body: 'The list keeps only places the registry shows can take the case.' },
+  { icon: 'hospital', title: 'Hospitals without a clear claim drop out', body: 'The list keeps only places the registry shows can take the case.' },
   { icon: 'clock', title: 'Travel time as a range', body: 'If the capable hospital is out of time, the app says stabilise first.' },
   { icon: 'bell', title: 'Pre-alert and reply', body: 'The hospital gets a short pre-alert and answers accept or decline.' },
 ];

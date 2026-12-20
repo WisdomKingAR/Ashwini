@@ -30,6 +30,8 @@ AVAIL_BIG_MUNICIPAL = 0.45  # municipal with mcgm_beds >= 1000
 AVAIL_OTHER_MUNICIPAL = 0.65
 BIG_MUNICIPAL_BEDS = 1000
 
+MAX_RESULTS = 15    # how many ranked hospitals the response lists; the clock gate still reads every eligible one
+
 # Stabilise-first safety rules (edge cases found in the 19 Dec stress test).
 ER_CONFIRMED_PRIOR = 0.80   # an ER counts as confirmed only with stated or partial evidence (not 'not found')
 MIN_SAVED_MIN = 15.0        # stabilising must save at least this many minutes before transfer ...
@@ -59,7 +61,7 @@ def validate(data):
     origin, from_hospital = data.get('origin_id'), data.get('from_hospital_id')
     if from_hospital is None:
         if not isinstance(origin, str) or not routing.has_origin(origin):
-            fields['origin_id'] = 'unknown origin id (expected o000 to o188)'
+            fields['origin_id'] = 'unknown origin id (expected o000 to o200)'
     elif origin is not None:
         fields['from_hospital_id'] = 'send either origin_id or from_hospital_id, not both'
     elif not isinstance(from_hospital, str) or registry.get(from_hospital) is None:
@@ -135,6 +137,11 @@ def match(condition, origin_id, period, from_hospital_id=None, flood='off'):
             excluded.append({'hospital_id': hid, 'name': h['name'],
                              'reason': 'No registry claim for this service (prior %.2f)' % prior})
             continue
+        # a hospital known only from a web search needs a clear claim; a vague one is shown in the registry, not ranked
+        if registry.web_checked(hid) and (registry.evidence(hid, service) != 'stated' or registry.evidence(hid, 'er') != 'stated'):
+            excluded.append({'hospital_id': hid, 'name': h['name'],
+                             'reason': 'Web check found no clear claim for this service and a 24x7 emergency department'})
+            continue
         typical, slow, road = leg(hid)
         exp = _expected_min(typical, b, hid)
         results.append({
@@ -150,12 +157,16 @@ def match(condition, origin_id, period, from_hospital_id=None, flood='off'):
             'specialist': on_duty.get(hid), 'flood': road['flood'], 'slow_roads': road['slow_roads'],
             '_typical': typical, '_slow': slow, '_expected': exp,
         })
-    # a hospital that reports no specialist goes last; it stays listed so the crew can still pick it
+    # a hospital that reports no specialist goes last; past MAX_RESULTS it is still named in `more`
     results.sort(key=lambda r: (r['specialist'] == 'off_duty', r['_expected']))
     for i, r in enumerate(results, start=1):
         r['rank'] = i
 
     clock = _clock_gate(condition, results, origin_id, period, budget, from_hospital_id, leg)
+    # the rest can also treat the case; they are named so the app never shows them as unable to
+    more = [{'hospital_id': r['hospital_id'], 'name': r['name'], 'rank': r['rank'], 'off_duty': r['specialist'] == 'off_duty'}
+            for r in results[MAX_RESULTS:]]
+    results = results[:MAX_RESULTS]
     for r in results:   # internal sort keys must not leak into the response
         for k in ('_typical', '_slow', '_expected'):
             r.pop(k)
@@ -171,6 +182,7 @@ def match(condition, origin_id, period, from_hospital_id=None, flood='off'):
         'budget_min': budget,
         'clock_gate': clock,
         'results': results,
+        'more': more,
         'excluded': excluded,
     }
 
@@ -213,7 +225,8 @@ def _clock_gate(condition, results, origin_id, period, budget, from_hospital_id=
 def _stabilise_at(origin_id, period, eligible_ids, transfer_slow, from_hospital_id=None, leg=None):
     """Returns (stabilise_at or None, status). Status: ok, nearest_er_is_capable, no_confirmed_er, too_far."""
     leg = leg or _leg_from(origin_id, period, from_hospital_id, False)
-    ok = [h for h in registry.hospital_ids() if h != from_hospital_id and registry.prior(h, 'er') >= ER_CONFIRMED_PRIOR]
+    ok = [h for h in registry.hospital_ids() if h != from_hospital_id and registry.prior(h, 'er') >= ER_CONFIRMED_PRIOR
+          and not (registry.web_checked(h) and registry.evidence(h, 'er') != 'stated')]
     if not ok:
         return None, 'no_confirmed_er'
     hid = min(ok, key=lambda h: leg(h)[0])

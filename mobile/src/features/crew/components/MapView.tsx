@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Linking, View } from 'react-native';
 import { Button, Text } from '@/shared/ui';
 import { useTheme } from '@/shared/theme';
-import type { Hospital, MatchResult, Origin } from '@/shared/api';
+import type { Hospital, MatchResult, MoreCapable, Origin } from '@/shared/api';
 import { mapHtml } from './mapHtml';
 import { SchematicMap } from './SchematicMap';
 import { StreetMapFrame } from './StreetMapFrame';
@@ -11,6 +11,7 @@ type Props = {
   hospitals: Hospital[];
   origin: Origin;
   results: MatchResult[];
+  more?: MoreCapable[];
   stabiliseId?: string | null;
 };
 
@@ -21,14 +22,14 @@ const directionsUrl = (from: Origin, to: Hospital) =>
   `https://www.google.com/maps/dir/?api=1&origin=${from.lat},${from.lon}&destination=${to.lat},${to.lon}&travelmode=driving`;
 
 /** Real street map with directions in Google Maps. Falls back to the offline sketch if tiles cannot load. */
-export function MapView({ hospitals, origin, results, stabiliseId }: Props) {
+export function MapView({ hospitals, origin, results, more = [], stabiliseId }: Props) {
   const { colors, space, radius } = useTheme();
   const [state, setState] = useState<'loading' | 'ready' | 'failed'>('loading');
   const top = hospitals.find((h) => h.id === results[0]?.hospital_id);
   const via = stabiliseId ? hospitals.find((h) => h.id === stabiliseId) : undefined;
 
   const html = useMemo(() => {
-    const rank = new Map(results.map((r) => [r.hospital_id, r.rank]));
+    const rank = new Map([...results, ...more].map((r) => [r.hospital_id, r.rank]));
     return mapHtml(
       {
         origin: { lat: origin.lat, lon: origin.lon },
@@ -37,7 +38,7 @@ export function MapView({ hospitals, origin, results, stabiliseId }: Props) {
       },
       { ready: colors.ready, muted: colors.textMuted, alert: colors.alert, primary: colors.primary },
     );
-  }, [hospitals, origin, results, via, colors]);
+  }, [hospitals, origin, results, more, via, colors]);
 
   const onMessage = useCallback((m: string) => setState(m === 'map-ready' ? 'ready' : 'failed'), []);
   useEffect(() => {
@@ -51,7 +52,11 @@ export function MapView({ hospitals, origin, results, stabiliseId }: Props) {
       {state === 'failed' ? (
         <>
           <Text variant="caption" tone="muted">Street map could not load. Showing the offline sketch.</Text>
-          <SchematicMap hospitals={hospitals} origin={origin} results={results} />
+          <SchematicMap
+            hospitals={hospitals.filter((h) => results.some((r) => r.hospital_id === h.id))}
+            origin={origin}
+            results={results}
+          />
         </>
       ) : (
         <>
@@ -59,7 +64,7 @@ export function MapView({ hospitals, origin, results, stabiliseId }: Props) {
             <StreetMapFrame html={html} height={HEIGHT} onMessage={onMessage} />
           </View>
           <Text variant="caption" tone="muted">
-            Green numbers can take the case, grey dots are excluded. Tap a dot for its name. The line is a road route from
+            Green numbers can take the case, grey dots are not ranked for this case. Tap a dot for its name. The line is a road route from
             the public OSRM server. Times on the cards are simulated and do not use live traffic.
           </Text>
         </>

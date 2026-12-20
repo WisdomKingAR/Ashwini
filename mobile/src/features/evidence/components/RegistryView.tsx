@@ -35,7 +35,7 @@ function Row({ h }: { h: Hospital }) {
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: space['2'] }}>
             <View style={{ flex: 1 }}>
               <Text variant="heading">{h.name}</Text>
-              <Text variant="caption" tone="muted">{`${h.area}, ${h.owner}`}</Text>
+              <Text variant="caption" tone="muted">{`${h.area}, ${h.owner}${h.evidence_level.startsWith('web check:') ? ', web check, not phoned' : ''}`}</Text>
             </View>
             <View style={{ transform: [{ rotate: open ? '90deg' : '0deg' }] }}>
               <Icon name="chevron-right" size={20} />

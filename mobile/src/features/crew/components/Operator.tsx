@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { View } from 'react-native';
 import { Banner, Button, Chip } from '@/shared/ui';
 import { useTheme } from '@/shared/theme';
-import type { Hospital, MatchResult } from '@/shared/api';
+import type { Hospital, MatchResult, MoreCapable } from '@/shared/api';
 
 type PickerProps = { hospitals: Hospital[]; selectedId: string | null; onSelect: (id: string | null) => void };
 
@@ -31,11 +31,14 @@ export function OperatorPicker({ hospitals, selectedId, onSelect }: PickerProps)
 const minutes = (r: MatchResult) => `${Math.round(r.time_typical_min)} min`;
 
 /** States where the operator's own hospital stands. The list itself is never reordered or filtered. */
-export function OperatorBanner({ name, hospitalId, results }: { name: string; hospitalId: string; results: MatchResult[] }) {
+export function OperatorBanner({ name, hospitalId, results, more = [] }: { name: string; hospitalId: string; results: MatchResult[]; more?: MoreCapable[] }) {
+  const lower = more.find((r) => r.hospital_id === hospitalId);
   const own = results.find((r) => r.hospital_id === hospitalId);
   const best = results[0];
   const body = !own
-    ? 'No listed claim for this case.'
+    ? lower
+      ? `Rank ${lower.rank}, below the listed hospitals.`
+      : 'No clear claim for this case.'
     : own === best
       ? `It is the top ranked choice, ${minutes(own)} away.`
       : `Rank ${own.rank}, ${minutes(own)}. Best is ${best.name}, ${minutes(best)}.`;
