@@ -5,185 +5,381 @@
   {
    "key": "b0_nearest",
    "label": "B0 nearest",
-   "mean_min": 43.12,
-   "p90_min": 103.09
+   "mean_min": 39.84,
+   "p90_min": 91.73
   },
   {
    "key": "b1_nearest_capable",
    "label": "B1 nearest capable",
-   "mean_min": 31.75,
-   "p90_min": 77.07
+   "mean_min": 21.74,
+   "p90_min": 54.43
   },
   {
    "key": "b1_pre_alert",
    "label": "B1 + pre-alert",
-   "mean_min": 19.69,
-   "p90_min": 43.64
+   "mean_min": 13.98,
+   "p90_min": 31.52
   },
   {
    "key": "ashwini",
    "label": "ASHWINI",
-   "mean_min": 19.76,
-   "p90_min": 47.13
+   "mean_min": 13.06,
+   "p90_min": 28.03
   },
   {
    "key": "oracle_knows_truth",
    "label": "Oracle (knows truth)",
-   "mean_min": 12.29,
-   "p90_min": 24.05
+   "mean_min": 9.06,
+   "p90_min": 17.36
   }
  ],
  "learning_curve": [
   {
    "reporting": 0,
-   "mean_min": 16.95
+   "mean_min": 12.06
   },
   {
    "reporting": 1,
-   "mean_min": 16.87
+   "mean_min": 12.11
   },
   {
    "reporting": 2,
-   "mean_min": 16.78
+   "mean_min": 12.09
   },
   {
    "reporting": 3,
-   "mean_min": 16.73
+   "mean_min": 12.08
   },
   {
    "reporting": 4,
-   "mean_min": 16.62
+   "mean_min": 12.11
   },
   {
    "reporting": 5,
-   "mean_min": 16.54
+   "mean_min": 12.07
   },
   {
    "reporting": 6,
-   "mean_min": 16.48
+   "mean_min": 12.08
   },
   {
    "reporting": 7,
-   "mean_min": 16.43
+   "mean_min": 12.08
   },
   {
    "reporting": 8,
-   "mean_min": 16.3
+   "mean_min": 12.1
   },
   {
    "reporting": 9,
-   "mean_min": 16.2
+   "mean_min": 12.09
   },
   {
    "reporting": 10,
-   "mean_min": 16.07
+   "mean_min": 12.09
   },
   {
    "reporting": 11,
-   "mean_min": 16.06
+   "mean_min": 12.07
   },
   {
    "reporting": 12,
-   "mean_min": 15.99
+   "mean_min": 12.07
   },
   {
    "reporting": 13,
-   "mean_min": 15.95
+   "mean_min": 12.03
   },
   {
    "reporting": 14,
-   "mean_min": 15.89
+   "mean_min": 12.02
   },
   {
    "reporting": 15,
-   "mean_min": 15.82
+   "mean_min": 12.04
   },
   {
    "reporting": 16,
-   "mean_min": 15.73
+   "mean_min": 12.03
   },
   {
    "reporting": 17,
-   "mean_min": 15.66
+   "mean_min": 12.03
   },
   {
    "reporting": 18,
-   "mean_min": 15.58
+   "mean_min": 12.01
   },
   {
    "reporting": 19,
-   "mean_min": 15.49
+   "mean_min": 12.03
   },
   {
    "reporting": 20,
-   "mean_min": 15.38
+   "mean_min": 12.01
   },
   {
    "reporting": 21,
-   "mean_min": 15.25
+   "mean_min": 12.01
+  },
+  {
+   "reporting": 22,
+   "mean_min": 12.03
+  },
+  {
+   "reporting": 23,
+   "mean_min": 12.05
+  },
+  {
+   "reporting": 24,
+   "mean_min": 12.04
+  },
+  {
+   "reporting": 25,
+   "mean_min": 12.06
+  },
+  {
+   "reporting": 26,
+   "mean_min": 12.08
+  },
+  {
+   "reporting": 27,
+   "mean_min": 12.06
+  },
+  {
+   "reporting": 28,
+   "mean_min": 12.06
+  },
+  {
+   "reporting": 29,
+   "mean_min": 12.04
+  },
+  {
+   "reporting": 30,
+   "mean_min": 12.06
+  },
+  {
+   "reporting": 31,
+   "mean_min": 12.06
+  },
+  {
+   "reporting": 32,
+   "mean_min": 12.06
+  },
+  {
+   "reporting": 33,
+   "mean_min": 12.04
+  },
+  {
+   "reporting": 34,
+   "mean_min": 11.99
+  },
+  {
+   "reporting": 35,
+   "mean_min": 11.96
+  },
+  {
+   "reporting": 36,
+   "mean_min": 11.92
+  },
+  {
+   "reporting": 37,
+   "mean_min": 11.91
+  },
+  {
+   "reporting": 38,
+   "mean_min": 11.91
+  },
+  {
+   "reporting": 39,
+   "mean_min": 11.88
+  },
+  {
+   "reporting": 40,
+   "mean_min": 11.88
+  },
+  {
+   "reporting": 41,
+   "mean_min": 11.9
+  },
+  {
+   "reporting": 42,
+   "mean_min": 11.91
+  },
+  {
+   "reporting": 43,
+   "mean_min": 11.91
+  },
+  {
+   "reporting": 44,
+   "mean_min": 11.91
+  },
+  {
+   "reporting": 45,
+   "mean_min": 11.88
+  },
+  {
+   "reporting": 46,
+   "mean_min": 11.89
+  },
+  {
+   "reporting": 47,
+   "mean_min": 11.87
+  },
+  {
+   "reporting": 48,
+   "mean_min": 11.86
+  },
+  {
+   "reporting": 49,
+   "mean_min": 11.84
+  },
+  {
+   "reporting": 50,
+   "mean_min": 11.83
+  },
+  {
+   "reporting": 51,
+   "mean_min": 11.81
+  },
+  {
+   "reporting": 52,
+   "mean_min": 11.79
+  },
+  {
+   "reporting": 53,
+   "mean_min": 11.77
+  },
+  {
+   "reporting": 54,
+   "mean_min": 11.76
+  },
+  {
+   "reporting": 55,
+   "mean_min": 11.73
+  },
+  {
+   "reporting": 56,
+   "mean_min": 11.73
+  },
+  {
+   "reporting": 57,
+   "mean_min": 11.71
+  },
+  {
+   "reporting": 58,
+   "mean_min": 11.71
+  },
+  {
+   "reporting": 59,
+   "mean_min": 11.67
+  },
+  {
+   "reporting": 60,
+   "mean_min": 11.65
+  },
+  {
+   "reporting": 61,
+   "mean_min": 11.66
+  },
+  {
+   "reporting": 62,
+   "mean_min": 11.65
+  },
+  {
+   "reporting": 63,
+   "mean_min": 11.63
+  },
+  {
+   "reporting": 64,
+   "mean_min": 11.64
+  },
+  {
+   "reporting": 65,
+   "mean_min": 11.63
+  },
+  {
+   "reporting": 66,
+   "mean_min": 11.64
+  },
+  {
+   "reporting": 67,
+   "mean_min": 11.64
+  },
+  {
+   "reporting": 68,
+   "mean_min": 11.64
+  },
+  {
+   "reporting": 69,
+   "mean_min": 11.61
+  },
+  {
+   "reporting": 70,
+   "mean_min": 11.6
   }
  ],
- "hospital_count": 21,
+ "hospital_count": 70,
  "edge": [
   {
    "window": "all hours",
    "condition": "heart attack (cath lab)",
-   "capable_over_45min_pct": 0.6
+   "capable_over_45min_pct": 0.1
   },
   {
    "window": "all hours",
    "condition": "stroke (neurosurgery)",
-   "capable_over_45min_pct": 0.9
+   "capable_over_45min_pct": 0.2
   },
   {
    "window": "all hours",
    "condition": "trauma",
-   "capable_over_45min_pct": 0.7
+   "capable_over_45min_pct": 0.1
   },
   {
    "window": "all hours",
    "condition": "any of the three",
+   "capable_over_45min_pct": 0.2
+  },
+  {
+   "window": "peak hours",
+   "condition": "heart attack (cath lab)",
+   "capable_over_45min_pct": 0.4
+  },
+  {
+   "window": "peak hours",
+   "condition": "stroke (neurosurgery)",
    "capable_over_45min_pct": 0.7
   },
   {
    "window": "peak hours",
-   "condition": "heart attack (cath lab)",
-   "capable_over_45min_pct": 1.2
-  },
-  {
-   "window": "peak hours",
-   "condition": "stroke (neurosurgery)",
-   "capable_over_45min_pct": 2.0
-  },
-  {
-   "window": "peak hours",
-   "condition": "trauma",
-   "capable_over_45min_pct": 1.2
-  },
-  {
-   "window": "peak hours",
-   "condition": "any of the three",
-   "capable_over_45min_pct": 1.5
-  },
-  {
-   "window": "off peak",
-   "condition": "heart attack (cath lab)",
-   "capable_over_45min_pct": 0.3
-  },
-  {
-   "window": "off peak",
-   "condition": "stroke (neurosurgery)",
-   "capable_over_45min_pct": 0.3
-  },
-  {
-   "window": "off peak",
    "condition": "trauma",
    "capable_over_45min_pct": 0.4
   },
   {
+   "window": "peak hours",
+   "condition": "any of the three",
+   "capable_over_45min_pct": 0.5
+  },
+  {
+   "window": "off peak",
+   "condition": "heart attack (cath lab)",
+   "capable_over_45min_pct": 0.0
+  },
+  {
+   "window": "off peak",
+   "condition": "stroke (neurosurgery)",
+   "capable_over_45min_pct": 0.0
+  },
+  {
+   "window": "off peak",
+   "condition": "trauma",
+   "capable_over_45min_pct": 0.0
+  },
+  {
    "window": "off peak",
    "condition": "any of the three",
-   "capable_over_45min_pct": 0.3
+   "capable_over_45min_pct": 0.0
   }
  ],
  "assumptions": [

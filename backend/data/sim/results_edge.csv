@@ -1,13 +1,13 @@
 window,condition,cases,nearest_ED_median_min,nearest_capable_median_min,nearest_capable_p90_min,capable_over_30min_pct,capable_over_45min_pct,capable_over_60min_pct,median_extra_min_vs_ED_when_over_45
-all hours,heart attack (cath lab),5960,5.6,8.1,18.3,3.4,0.6,0.5,18.4
-all hours,stroke (neurosurgery),6007,5.6,9.0,23.8,5.4,0.9,0.4,29.6
-all hours,trauma,5946,5.8,9.0,21.4,3.9,0.7,0.6,18.4
-all hours,any of the three,17913,5.7,8.7,21.5,4.2,0.7,0.5,19.7
-peak hours,heart attack (cath lab),1955,9.0,12.7,27.3,8.4,1.2,1.1,6.1
-peak hours,stroke (neurosurgery),2005,8.5,13.8,32.7,12.8,2.1,0.8,31.9
-peak hours,trauma,2045,9.0,12.9,28.4,9.3,1.2,1.2,19.2
-peak hours,any of the three,6005,9.0,13.0,30.2,10.2,1.5,1.0,27.4
-off peak,heart attack (cath lab),4005,4.8,6.6,14.6,0.9,0.3,0.2,19.7
-off peak,stroke (neurosurgery),4002,4.8,7.3,17.6,1.7,0.3,0.1,18.4
-off peak,trauma,3901,4.8,7.0,15.5,1.1,0.4,0.2,12.8
-off peak,any of the three,11908,4.8,7.0,15.9,1.2,0.3,0.2,18.4
+all hours,heart attack (cath lab),5911,4.5,6.6,14.2,0.8,0.1,0.0,4.8
+all hours,stroke (neurosurgery),6014,4.5,7.3,17.1,1.3,0.2,0.0,14.6
+all hours,trauma,6007,4.5,6.4,15.1,0.8,0.1,0.0,4.8
+all hours,any of the three,17932,4.5,6.8,15.5,1.0,0.2,0.0,8.6
+peak hours,heart attack (cath lab),1973,6.7,10.3,18.2,1.8,0.4,0.1,4.8
+peak hours,stroke (neurosurgery),2038,6.8,11.6,23.3,3.0,0.7,0.1,14.6
+peak hours,trauma,1992,6.7,10.0,20.3,2.1,0.4,0.0,4.8
+peak hours,any of the three,6003,6.7,10.6,21.0,2.3,0.5,0.0,8.6
+off peak,heart attack (cath lab),3938,3.5,5.3,10.1,0.3,0.0,0.0,15.0
+off peak,stroke (neurosurgery),3976,3.7,6.1,12.2,0.4,0.0,0.0,0.0
+off peak,trauma,4015,3.6,5.2,11.3,0.2,0.0,0.0,0.0
+off peak,any of the three,11929,3.6,5.5,11.3,0.3,0.0,0.0,15.0
